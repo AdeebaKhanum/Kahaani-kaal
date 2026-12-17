@@ -119,7 +119,11 @@ def weave_story(transcript, language_hint="en", grandparent_name=None, grandchil
         max_tokens=6000,
     )
     agent = Agent(model=model, system_prompt=SYSTEM_PROMPT, tools=[submit_story], callback_handler=None)
-    agent(build_user_prompt(transcript, language_hint, grandparent_name, grandchild_name))
+    try:
+        agent(build_user_prompt(transcript, language_hint, grandparent_name, grandchild_name))
+    except Exception as e:
+        log.exception("Strands agent invocation failed")
+        raise StoryGenerationError(f"agent error: {type(e).__name__}: {e}") from e
 
     if state["story"] is None:
         raise StoryGenerationError(f"agent produced no valid story after {state['attempts']} attempt(s)")

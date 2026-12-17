@@ -48,7 +48,7 @@ class UserError(Exception):
 # ---------------------------------------------------------------- storage
 def save(sid):
     (DATA / sid).mkdir(parents=True, exist_ok=True)
-    (DATA / sid / "item.json").write_text(json.dumps(ITEMS[sid], ensure_ascii=False))
+    (DATA / sid / "item.json").write_text(json.dumps(ITEMS[sid], ensure_ascii=False), encoding="utf-8")
 
 
 def upd(sid, **kw):
@@ -60,7 +60,7 @@ def upd(sid, **kw):
 def load_all():
     for f in DATA.glob("*/item.json"):
         try:
-            ITEMS[f.parent.name] = json.loads(f.read_text())
+            ITEMS[f.parent.name] = json.loads(f.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             pass
     for it in ITEMS.values():  # a restart kills in-flight pipelines
