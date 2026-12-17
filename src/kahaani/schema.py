@@ -33,6 +33,18 @@ def _s(v):
     return v.strip() if isinstance(v, str) else ""
 
 
+def _bool(v, default):
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, str):
+        s = v.strip().lower()
+        if s in ("true", "1", "yes"):
+            return True
+        if s in ("false", "0", "no", ""):
+            return False
+    return default
+
+
 def normalize_story(raw):
     """Coerce model output into the canonical shape; unknown keys are dropped."""
     if not isinstance(raw, dict):
@@ -53,7 +65,7 @@ def normalize_story(raw):
             "id": _s(sc.get("id")).lower(),
             "text": _s(sc.get("text")),
             "image_prompt": _s(sc.get("image_prompt")),
-            "is_ending": bool(sc.get("is_ending", not choices)),
+            "is_ending": _bool(sc.get("is_ending"), not choices),
             "choices": choices,
         })
     return {
