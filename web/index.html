@@ -28,7 +28,8 @@ main{position:relative;z-index:2;max-width:1060px;margin:0 auto;padding:118px 22
 .shim{background:linear-gradient(transparent 60%,#ffc83d 60% 92%,transparent 92%) no-repeat;background-size:0 100%;padding:0 .08em;animation:hl 1.1s .5s cubic-bezier(.3,.7,.2,1) forwards}@keyframes hl{to{background-size:100% 100%}}
 .lead{color:#58486a;font-size:1.2rem;margin-bottom:24px;max-width:560px}.row{display:flex;gap:14px;flex-wrap:wrap}
 .collage{position:relative;height:340px;margin-top:20px}
-.stk{position:absolute;display:grid;place-items:center;width:118px;height:118px;border:3px solid var(--ink);border-radius:28px;box-shadow:6px 6px 0 var(--ink);font-size:3.6rem;font-style:normal;transform:rotate(var(--r));animation:float 5s ease-in-out infinite}
+.stk{position:absolute;display:grid;place-items:center;width:118px;height:118px;border:3px solid var(--ink);border-radius:28px;box-shadow:6px 6px 0 var(--ink);font-size:3.6rem;font-style:normal;cursor:pointer;user-select:none;transform:rotate(var(--r));animation:float 5s ease-in-out infinite;transition:transform .2s}
+.stk:active{transform:scale(1.18) rotate(12deg)!important}
 @keyframes float{50%{transform:translateY(-13px) rotate(calc(var(--r) * -.5))}}
 .s1{--r:-8deg;left:4%;top:4%;background:#ffd166}.s2{--r:6deg;left:46%;top:0;background:#a8e6cf;animation-delay:-1s}.s3{--r:-4deg;left:22%;top:38%;background:#ffb4c0;animation-delay:-2s}.s4{--r:9deg;left:62%;top:42%;background:#cfc4ff;animation-delay:-3s}.s5{--r:-6deg;left:6%;top:74%;background:#bde3ff;width:96px;height:96px;font-size:3rem;animation-delay:-4s}
 @media(min-width:860px){.hero{display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:20px}.collage{margin:0}}
@@ -67,15 +68,19 @@ input:focus{box-shadow:4px 4px 0 var(--gold)}
 .player{position:fixed;inset:0;z-index:10;background:var(--bg);animation:fade .6s both}@keyframes fade{from{opacity:0}}
 .layer{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}.layer.on{opacity:1}.shade{display:none}
 .hud{position:absolute;top:calc(112px + env(safe-area-inset-top));left:18px;display:flex;gap:14px;align-items:center;z-index:3}
-.dots{display:flex;gap:7px;padding:8px 12px;border-radius:99px;background:#fff;border:3px solid var(--ink)}.dots i{width:10px;height:10px;border-radius:50%;background:#2b1d3a33;animation:pop .5s both}.dots i:last-child{background:var(--coral)}@keyframes pop{from{transform:scale(0)}}
+.dots{display:flex;gap:7px;padding:8px 12px;border-radius:99px;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}.dots i{width:12px;height:12px;border-radius:50%;background:#2b1d3a33;animation:pop .5s both}.dots i:last-child{background:var(--coral);transform:scale(1.2)}@keyframes pop{from{transform:scale(0)}}
 .panel{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:840px;max-height:60vh;overflow:auto;margin:auto;padding:22px 24px;z-index:3;background:var(--paper);border:3px solid var(--ink);border-radius:28px;box-shadow:7px 7px 0 var(--ink)}
-.txt{font:700 clamp(1.05rem,2.5vw,1.4rem)/1.6 Nunito,sans-serif}.txt span{opacity:0;animation:w .6s forwards;animation-delay:calc(var(--i)*55ms);display:inline-block;margin-right:.28em}@keyframes w{from{opacity:0;transform:translateY(8px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.txt{font:700 clamp(1.08rem,2.6vw,1.45rem)/1.65 Nunito,sans-serif}.txt span{opacity:0;animation:w .6s forwards;animation-delay:calc(var(--i)*55ms);display:inline-block;margin-right:.28em}@keyframes w{from{opacity:0;transform:translateY(8px) scale(.92);filter:blur(4px)}60%{color:var(--indigo)}to{opacity:1;transform:none;filter:none;color:var(--ink)}}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}@media(max-width:620px){.choices{grid-template-columns:1fr}}
-.ch{padding:16px;border-radius:20px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:900 1.08rem Nunito,sans-serif;cursor:pointer;box-shadow:4px 4px 0 var(--ink);animation:rise .6s both;animation-delay:calc(var(--i)*140ms);transition:transform .15s,box-shadow .15s,background .2s}
+.ch{display:flex;align-items:center;gap:10px;text-align:left;padding:16px 18px;border-radius:22px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:900 1.08rem Nunito,sans-serif;cursor:pointer;box-shadow:5px 5px 0 var(--ink);animation:rise .6s both;animation-delay:calc(var(--i)*140ms);transition:transform .15s,box-shadow .15s,background .2s}
+.ch b.ce{font-size:1.5rem;flex-shrink:0;transition:transform .2s}.ch:hover b.ce{transform:scale(1.25) rotate(-8deg)}
 .ch:nth-child(1){background:#fff0cf}.ch:nth-child(2){background:#dff6ee}.ch:nth-child(3){background:#ffe1e6}
-.ch:hover{transform:translate(-2px,-2px) rotate(-.6deg);box-shadow:7px 7px 0 var(--ink)}.ch.pick{background:var(--gold);transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}.ch.off{opacity:.3;pointer-events:none}
+.ch:hover{transform:translate(-2px,-3px) rotate(-.6deg);box-shadow:8px 8px 0 var(--ink)}.ch.pick{background:var(--gold);transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}.ch.off{opacity:.3;pointer-events:none}
 .gp{display:flex;gap:14px;align-items:center;font-weight:900}.gp b{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--coral);border:3px solid var(--ink);font-size:1.4rem;animation:ping 1.4s infinite}
 .skip{position:absolute;right:18px;top:calc(112px + env(safe-area-inset-top));z-index:4;font-size:.85rem;padding:7px 14px}
+.spark{position:fixed;pointer-events:none;z-index:90;font-size:1.35rem;animation:spk .75s cubic-bezier(.2,.8,.3,1) forwards}@keyframes spk{0%{opacity:1;transform:translate(-50%,-50%) scale(.4) rotate(0)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.3) rotate(40deg)}}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;background:#fff0cf;border:2.5px solid var(--ink);font-weight:900;font-size:.9rem;box-shadow:3px 3px 0 var(--ink);margin-bottom:8px}
+.poster .hero-emo{font-size:4.5rem;display:inline-block;animation:bob 3.5s ease-in-out infinite;filter:drop-shadow(0 8px 0 #2b1d3a22)}
 .end{position:absolute;inset:0;z-index:6;display:grid;place-items:center;overflow-y:auto;padding:130px 18px 30px;background:#fff4e0f2;animation:fade .8s both}
 .end>div{max-width:680px;width:100%;text-align:center}.end h1{font-size:clamp(2.4rem,7vw,4rem)}
 .map{width:100%;margin:14px 0}.map path{fill:none;stroke:#2b1d3a30;stroke-width:3}.map path.t{stroke:var(--coral);stroke-width:6;stroke-linecap:round;stroke-dasharray:600;animation:dash 1.6s both}@keyframes dash{from{stroke-dashoffset:600}}
@@ -103,8 +108,11 @@ function stopAll(){cleanups.forEach(f=>{try{f()}catch{}});cleanups=[];window.spe
 for(let i=0;i<90;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.6,s:Math.random()*.8+.3,d:Math.random()*6});
 (function t(){x.clearRect(0,0,W,H);x.fillStyle='rgba(95,150,215,.55)';for(const p of f){p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}requestAnimationFrame(t)})()})();
 /* art: real illustration if present, else an animated painted placeholder */
-const EMO=[[/fog|mist/,'🌫️'],[/bonfire|fire|flame/,'🔥'],[/chai|tea|kettle/,'☕'],[/bell|temple|diya/,'🛕'],[/banyan|tree/,'🌳'],[/sun|golden/,'🌅'],[/kite/,'🪁'],[/rajai|blanket|shawl/,'🧣'],[/snow/,'❄️'],[/bird|sparrow/,'🐦']];
+const EMO=[[/fog|mist/,'🌫️'],[/bonfire|fire|flame|warm/,'🔥'],[/chai|tea|kettle/,'☕'],[/bell|temple|diya/,'🛕'],[/banyan|tree|forest|wood/,'🌳'],[/sun|golden|morning/,'🌅'],[/kite/,'🪁'],[/rajai|blanket|shawl/,'🧣'],[/snow|winter/,'❄️'],[/bird|sparrow/,'🐦'],[/star|moon|night/,'🌟'],[/walk|follow|path|go/,'🥾'],[/sit|stay|rest|listen/,'🪑'],[/lantern|light/,'🏮'],[/home|door|knock/,'🏡']];
 const emo=s=>(EMO.find(([r])=>r.test((s.text||'').toLowerCase()))||[0,'❄️'])[1];
+const chEmo=t=>(EMO.find(([r])=>r.test((t||'').toLowerCase()))||[0,'✨'])[1];
+let _sfx;const chime=(k='pop',muted=false)=>{if(muted)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;_sfx=_sfx||new C();if(_sfx.state==='suspended')_sfx.resume();const now=_sfx.currentTime,notes=k==='win'?[523.25,659.25,783.99,1046.5]:k==='magic'?[440,554.37,659.25]:k==='choice'?[523.25,659.25]:[660];notes.forEach((f,i)=>{const o=_sfx.createOscillator(),g=_sfx.createGain();o.type=k==='win'?'triangle':'sine';o.frequency.setValueAtTime(f,now+i*.07);g.gain.setValueAtTime(.001,now+i*.07);g.gain.exponentialRampToValueAtTime(.09,now+i*.07+.02);g.gain.exponentialRampToValueAtTime(.001,now+i*.07+.28);o.connect(g);g.connect(_sfx.destination);o.start(now+i*.07);o.stop(now+i*.07+.3)})}catch{}};
+const spark=(x,y,n=6)=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const em=['✨','🌟','🪔','❄️','🦋'];for(let i=0;i<n;i++){const a=Math.random()*6.28,d=28+Math.random()*46,s=h(`<i class="spark" style="left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-18}px">${em[i%em.length]}</i>`);document.body.append(s);setTimeout(()=>s.remove(),760)}};
 const hue=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))%360;return x};
 const art=s=>{const a=hue(s.id+(s.text||'').slice(0,16)),ph=`<div class="art kb ph" style="--a:${a};--b:${(a+60)%360}"><span>${emo(s)}</span></div>`;
  return s.image_url?`<div class="art"><img class="art kb" src="${esc(s.image_url)}" alt="" onerror="this.parentNode.outerHTML=this.parentNode.dataset.f" ></div>`.replace('<div class="art">',`<div class="art" data-f="${esc(ph)}">`):ph};
@@ -129,21 +137,22 @@ async function home(el){
   const chip=!j?'<span class="chip f">unavailable</span>':j.status==='READY'?'<span class="chip">ready</span>':j.status==='FAILED'?'<span class="chip f">failed</span>':'<span class="chip w">brewing…</span>';
   box.append(h(`<div class="card" style="--i:${i}"><div class="thumb">${s?art(s.scenes[0]):'<div class="art ph" style="--a:240;--b:280"><span>🌙</span></div>'}</div>${chip}<h3>${esc(s?.title||m.name||'Untitled')}</h3><p>${pc} play${pc==1?'':'s'}</p><div class="row" style="margin-top:12px"><a class="btn" href="#/s/${m.id}">Open</a><button class="btn" data-c="${m.id}">🔗</button></div></div>`))});
  box.onclick=e=>{const b=e.target.closest('[data-c]');if(b)copy(kidLink(b.dataset.c))};
+ $('.collage',el).onclick=e=>{const s=e.target.closest('.stk');if(!s)return;chime('pop');spark(e.clientX,e.clientY,6)};
  $('#st',el).innerHTML=`<span class="stat">📚 ${mine.length} stories</span><span class="stat">🧒 ${plays} plays</span><span class="stat">💌 ${plays} notes to Dadi</span>`}
 /* NEW STORY */
 async function newStory(el){
- const nm=ls.get('kk_names',{});let blob=null,rec,stream,raf,tm;
+ const nm=ls.get('kk_names',{});let blob=null,rec,stream,raf,tm,ac;
  el.innerHTML=`<p class="eyebrow">Step 1 of 1</p><h2 style="margin-top:6px">Tell the story</h2><p class="mut">Speak like it's bedtime. One to two minutes is perfect. Hindi, English, or both.</p>
  <div class="split"><div class="card"><label>Storyteller</label><input type="text" id="gp" maxlength="40" placeholder="Dadi" value="${esc(nm.gp||'')}"><label>Grandchild</label><input type="text" id="gc" maxlength="40" placeholder="Aarav" value="${esc(nm.gc||'')}"><label>Email for "your grandchild finished!" notes (optional)</label><input type="email" id="em" placeholder="dadi@example.com" value="${esc(nm.em||'')}"><p class="mut" style="margin-top:8px">AWS will send a one-time confirmation email first.</p></div>
  <div class="card rec"><canvas class="wave" id="wv" width="500" height="90"></canvas><div class="time" id="tm">0:00</div><button class="mic" id="mic">🎙️</button><p class="mut" id="hint" style="margin-top:10px">Tap to record · max 2:30</p><div id="pv"></div><p class="mut" style="margin-top:12px">or <label style="display:inline;color:var(--gold);cursor:pointer;text-decoration:underline">upload a file<input type="file" id="fl" accept="audio/*" hidden></label></p></div></div>
  <button class="btn pri" id="go" disabled>✨ Make the adventure</button>`;
  const mic=$('#mic',el),wv=$('#wv',el),cx=wv.getContext('2d'),setBlob=b=>{blob=b;$('#go',el).disabled=!b;$('#pv',el).innerHTML=b?`<audio controls src="${URL.createObjectURL(b)}"></audio>`:''};
- const stop=()=>{try{rec?.state==='recording'&&rec.stop()}catch{}stream?.getTracks().forEach(t=>t.stop());cancelAnimationFrame(raf);clearInterval(tm);mic.classList.remove('on');mic.textContent='🎙️'};onLeave(stop);
+ const stop=()=>{try{rec?.state==='recording'&&rec.stop()}catch{}stream?.getTracks().forEach(t=>t.stop());try{ac?.close()}catch{}ac=null;cancelAnimationFrame(raf);clearInterval(tm);mic.classList.remove('on');mic.textContent='🎙️'};onLeave(stop);
  mic.onclick=async()=>{if(rec?.state==='recording')return stop();
   try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{return toast('Microphone blocked. Try uploading a file.')}
   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t)),ch=[];
   rec=new MediaRecorder(stream,mt?{mimeType:mt}:{});rec.ondataavailable=e=>e.data.size&&ch.push(e.data);rec.onstop=()=>setBlob(new Blob(ch,{type:(rec.mimeType||'audio/webm').split(';')[0]}));rec.start();
-  const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=64;ac.createMediaStreamSource(stream).connect(an);const d=new Uint8Array(32);
+  ac=new AudioContext();const an=ac.createAnalyser();an.fftSize=64;ac.createMediaStreamSource(stream).connect(an);const d=new Uint8Array(32);
   (function draw(){raf=requestAnimationFrame(draw);an.getByteFrequencyData(d);cx.clearRect(0,0,500,90);d.forEach((v,i)=>{const hh=Math.max(4,v/255*80);cx.fillStyle=`hsl(${8+i*5} 90% 55%)`;cx.beginPath();cx.roundRect(i*15.6+4,45-hh/2,9,hh,5);cx.fill()})})();
   const s=Date.now();mic.classList.add('on');mic.textContent='⏹';setBlob(null);tm=setInterval(()=>{const e=(Date.now()-s)/1000|0;$('#tm',el).textContent=`${e/60|0}:${String(e%60).padStart(2,'0')}`;if(e>=150)stop()},250)};
  $('#fl',el).onchange=e=>{const f=e.target.files[0];if(f)setBlob(f)};
@@ -176,39 +185,45 @@ async function play(el,id,sub,dead){
  if(j.status!=='READY'||!j.story){$('#v').innerHTML='<div class="view card"><h3>⏳ Not ready yet</h3><p>Try again in a minute.</p></div>';return}
  if(!j.approved&&sub!=='preview'){$('#v').innerHTML='<div class="view card"><h3>🪔 Waiting for approval</h3><p>The storyteller needs to approve this story first.</p></div>';return}
  const S=j.story,G=S.grandparent||{},by=Object.fromEntries(S.scenes.map(s=>[s.id,s])),real=sub!=='preview';
- const P=h(`<div class="player"><div class="layer"></div><div class="layer"></div><div class="shade"></div><div class="hud"><button class="btn" id="mu">🔊</button><div class="dots"></div></div><div class="panel"></div><button class="btn skip" id="sk" hidden>Skip ⏭</button><div class="poster"><div><p class="eyebrow">${G.grandparent_name?esc(G.grandparent_name)+' tells':'A winter story'}</p><h1>${esc(S.title)}</h1><button class="btn pri" id="bg">🪔 Begin</button></div></div></div>`);
- document.body.append(P);onLeave(()=>P.remove());const L=[...P.querySelectorAll('.layer')],pn=$('.panel',P),dots=$('.dots',P);let cur=0,muted=false,skip=()=>{},path=[];
+ const P=h(`<div class="player"><div class="layer"></div><div class="layer"></div><div class="shade"></div><div class="hud"><button class="btn" id="mu" title="Mute or unmute">🔊</button><button class="btn" id="rp" title="Hear this part again" hidden>🔁 Hear again</button><div class="dots"></div></div><div class="panel"></div><button class="btn skip" id="sk" hidden>Skip ⏭</button><div class="poster"><div><div class="hero-emo">${emo(S.scenes[0])}</div><br><p class="eyebrow">${G.grandparent_name?esc(G.grandparent_name)+' tells':'A winter story'}</p><h1>${esc(S.title)}</h1><button class="btn pri" id="bg">🪔 Begin</button></div></div></div>`);
+ document.body.append(P);onLeave(()=>P.remove());const L=[...P.querySelectorAll('.layer')],pn=$('.panel',P),dots=$('.dots',P);let cur=0,muted=false,skip=()=>{},path=[],activeSc=null,gpAu=null;
  L[0].innerHTML=art(S.scenes[0]);L[0].classList.add('on');
- const au=new Audio();onLeave(()=>au.pause());
- $('#mu',P).onclick=e=>{muted=!muted;au.muted=muted;e.target.textContent=muted?'🔇':'🔊';if(muted)window.speechSynthesis?.cancel()};
- const wait=(ms)=>new Promise(r=>{skip=r;setTimeout(r,ms)});
+ P.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,.end'))return;spark(e.clientX,e.clientY,5);chime('pop',muted)});
+ const au=new Audio();onLeave(()=>{au.pause();gpAu?.pause()});
+ $('#mu',P).onclick=e=>{muted=!muted;au.muted=muted;if(gpAu)gpAu.muted=muted;e.target.textContent=muted?'🔇':'🔊';if(muted)window.speechSynthesis?.cancel()};
+ const wait=(ms)=>new Promise(r=>{const t=setTimeout(r,ms);skip=()=>{clearTimeout(t);r()}});
  const say=sc=>new Promise(r=>{skip=()=>{au.pause();window.speechSynthesis?.cancel();r()};const words=sc.text.split(/\s+/).length;
-  if(sc.audio_url){au.src=sc.audio_url;au.onended=r;au.onerror=()=>wait(words*330).then(r);au.play().catch(()=>wait(words*330).then(r))}
-  else if(window.speechSynthesis&&!muted){const u=new SpeechSynthesisUtterance(sc.text);u.lang=/[\u0900-\u097f]/.test(sc.text)?'hi-IN':'en-IN';u.rate=.9;u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(r,words*600+4000)}
-  else setTimeout(r,words*330)});
- const clip=g=>new Promise(r=>{if(!G.audio_url||!g)return r();const a=new Audio(G.audio_url);skip=()=>{a.pause();r()};a.onloadedmetadata=()=>{a.currentTime=g.start;a.play().catch(r)};a.ontimeupdate=()=>a.currentTime>=g.end&&(a.pause(),r());a.onended=r;a.onerror=r});
+  if(sc.audio_url){au.src=sc.audio_url;au.muted=muted;au.onended=r;au.onerror=()=>wait(words*330).then(r);au.play().catch(()=>wait(words*330).then(r))}
+  else if(window.speechSynthesis&&!muted){const u=new SpeechSynthesisUtterance(sc.text);u.lang=/[\u0900-\u097f]/.test(sc.text)?'hi-IN':'en-IN';u.rate=.9;u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u);const t=setTimeout(r,words*600+4000);skip=()=>{clearTimeout(t);window.speechSynthesis?.cancel();r()}}
+  else wait(words*330).then(r)});
+ $('#rp',P).onclick=()=>{if(!activeSc)return;chime('pop',muted);skip();au.pause();window.speechSynthesis?.cancel();if(activeSc.audio_url){au.src=activeSc.audio_url;au.muted=muted;au.play().catch(()=>{})}else if(window.speechSynthesis&&!muted){const u=new SpeechSynthesisUtterance(activeSc.text);u.lang=/[\u0900-\u097f]/.test(activeSc.text)?'hi-IN':'en-IN';u.rate=.9;speechSynthesis.speak(u)}};
+ const clip=g=>new Promise(r=>{if(!G.audio_url||!g)return r();const a=new Audio(G.audio_url);gpAu=a;a.muted=muted;$('#sk',P).hidden=false;const done=()=>{a.pause();gpAu=null;$('#sk',P).hidden=true;r()};skip=done;a.onloadedmetadata=()=>{a.currentTime=g.start;a.play().catch(done)};a.ontimeupdate=()=>a.currentTime>=g.end&&done();a.onended=done;a.onerror=done});
  const swap=sc=>{const n=1-cur;L[n].innerHTML=art(sc);L[n].classList.add('on');L[cur].classList.remove('on');cur=n};
  const gpBanner=t=>{pn.innerHTML=`<div class="gp"><b>🎙️</b><span>${esc(G.grandparent_name||'Your grandparent')} ${t}</span></div>`};
- async function scene(id2){const sc=by[id2];path.push(id2);dots.append(h('<i></i>'));if(path.length>1)swap(sc);
-  pn.innerHTML=`<p class="txt">${sc.text.split(/\s+/).map((w,i)=>`<span style="--i:${i}">${esc(w)}</span>`).join('')}</p><div class="choices"></div>`;$('#sk',P).hidden=false;
+ async function scene(id2){const sc=by[id2];activeSc=sc;path.push(id2);dots.append(h('<i></i>'));if(path.length>1)swap(sc);
+  pn.innerHTML=`<p class="txt">${sc.text.split(/\s+/).map((w,i)=>`<span style="--i:${i}">${esc(w)}</span>`).join('')}</p><div class="choices"></div>`;$('#sk',P).hidden=false;$('#rp',P).hidden=false;
   await say(sc);if(dead())return;$('#sk',P).hidden=true;
-  if(sc.is_ending){if(G.closing){gpBanner('has one last thing to say…');await clip(G.closing)}return finish(sc)}
-  const cb=$('.choices',pn);sc.choices.forEach((c,i)=>cb.append(h(`<button class="ch" style="--i:${i}">${esc(c.label)}</button>`)));
-  cb.onclick=async e=>{const b=e.target.closest('.ch');if(!b)return;[...cb.children].forEach(x=>x.classList.add(x===b?'pick':'off'));await sleep(650);scene(sc.choices[[...cb.children].indexOf(b)].next)}}
- function finish(){
-  for(let i=0;i<16;i++){const e=h(`<i class="ln" style="left:${Math.random()*100}%;--d:${5+Math.random()*5}s;--w:${Math.random()*1.5}s">🏮</i>`);P.append(e);setTimeout(()=>e.remove(),11000)}
+  if(sc.is_ending){$('#rp',P).hidden=true;if(G.closing){gpBanner('has one last thing to say…');await clip(G.closing)}return finish(sc)}
+  const cb=$('.choices',pn);sc.choices.forEach((c,i)=>cb.append(h(`<button class="ch" style="--i:${i}"><b class="ce">${chEmo(c.label)}</b><span>${esc(c.label)}</span></button>`)));
+  let picked=false;
+  cb.onclick=async e=>{const b=e.target.closest('.ch');if(!b||picked)return;picked=true;chime('choice',muted);spark(e.clientX,e.clientY,8);[...cb.children].forEach(x=>x.classList.add(x===b?'pick':'off'));await sleep(650);if(!dead())scene(sc.choices[[...cb.children].indexOf(b)].next)}}
+ function finish(endSc){
+  chime('win',muted);
+  const totalEnds=S.scenes.filter(s=>s.is_ending).length,seenKey='kk_ends_'+id,seen=ls.get(seenKey,[]);
+  if(endSc&&!seen.includes(endSc.id)){seen.push(endSc.id);ls.set(seenKey,seen)}
+  for(let i=0;i<16;i++){const e=h(`<i class="ln" style="left:${Math.random()*100}%;--d:${5+Math.random()*5}s;--w:${Math.random()*1.5}s">${i%3===0?'🌟':'🏮'}</i>`);P.append(e);setTimeout(()=>e.remove(),11000)}
   const lv={[S.start_scene]:0};for(let n=0;n<8;n++)S.scenes.forEach(s=>s.choices.forEach(c=>lv[c.next]=Math.max(lv[c.next]??0,(lv[s.id]??0)+1)));
   const cols=[];S.scenes.forEach(s=>(cols[lv[s.id]]??=[]).push(s.id));const W=640,Hh=Math.max(...cols.map(c=>c.length))*96+20,pos={};
   cols.forEach((c,d)=>c.forEach((n,i)=>pos[n]=[50+d*(W-100)/Math.max(1,cols.length-1),(i+1)*Hh/(c.length+1)]));
   const taken=new Set(path.slice(1).map((n,i)=>path[i]+'>'+n));let e='',nd='';
   S.scenes.forEach(s=>s.choices.forEach(c=>{const[a,b]=[pos[s.id],pos[c.next]],m=(a[0]+b[0])/2;e+=`<path class="${taken.has(s.id+'>'+c.next)?'t':''}" d="M${a} C${m} ${a[1]} ${m} ${b[1]} ${b}"/>`}));
   S.scenes.forEach((s,i)=>{const[x,y]=pos[s.id],v=path.includes(s.id);nd+=`<g class="${v?'v':''}"><clipPath id="k${i}"><circle cx="${x}" cy="${y}" r="26"/></clipPath><circle class="n ${v?'v':''}" cx="${x}" cy="${y}" r="28"/>${s.image_url?`<image href="${esc(s.image_url)}" x="${x-26}" y="${y-26}" width="52" height="52" preserveAspectRatio="xMidYMid slice" clip-path="url(#k${i})"/>`:`<text x="${x}" y="${y+8}">${emo(s)}</text>`}</g>`});
-  const E=h(`<div class="end"><div><p class="eyebrow">The End</p><h1>${esc(S.title)}</h1><p class="lead" style="margin:10px 0">✨ ${esc(S.moral)}</p><svg class="map" viewBox="0 0 ${W} ${Hh}">${e}${nd}</svg><p class="mut" id="nt">Gold is the path you took. Try the others!</p><div class="row" style="justify-content:center;margin-top:18px"><button class="btn pri" id="ag">↺ Play again</button><a class="btn" href="#/">Home</a></div></div></div>`);
-  P.append(E);$('#ag',E).onclick=()=>location.reload();
+  const E=h(`<div class="end"><div><div class="badge">🌟 Explorer: ${seen.length} of ${totalEnds} ending${totalEnds===1?'':'s'} found!</div><br><p class="eyebrow">The End</p><h1>${esc(S.title)}</h1><p class="lead" style="margin:10px 0">✨ ${esc(S.moral)}</p><svg class="map" viewBox="0 0 ${W} ${Hh}">${e}${nd}</svg><p class="mut" id="nt">Gold is the path you took. Try another choice to find all endings!</p><div class="row" style="justify-content:center;margin-top:18px"><button class="btn pri" id="ag">↺ Play again</button><a class="btn" href="#/">Home</a></div></div></div>`);
+  P.append(E);$('#ag',E).onclick=()=>{E.remove();path=[];dots.innerHTML='';swap(S.scenes[0]);chime('magic',muted);scene(S.start_scene)};
   if(real)api(`/stories/${id}/finish`,{method:'POST',body:JSON.stringify({path})}).then(r=>{$('#nt',E).textContent=r.notified?`💌 We told ${G.grandparent_name||'your grandparent'} which way you went!`:'Saved to the activity feed.'}).catch(()=>{});
  }
  $('#sk',P).onclick=()=>skip();
- $('#bg',P).onclick=async()=>{$('.poster',P).remove();if(G.opening){gpBanner('says hello…');await clip(G.opening)}if(!dead())scene(S.start_scene)};
+ $('#bg',P).onclick=async e=>{chime('magic',muted);spark(e.clientX,e.clientY,10);$('.poster',P).remove();if(G.opening){gpBanner('says hello…');await clip(G.opening)}if(!dead())scene(S.start_scene)};
 }
 route();
 </script></body></html>
