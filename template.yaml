@@ -1,0 +1,252 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Kahaani-Kaal - a grandparent's recorded winter story becomes a branching audio-visual adventure.
+
+Parameters:
+  TextModelId:
+    Type: String
+    Default: apac.anthropic.claude-sonnet-4-20250514-v1:0
+    Description: Bedrock model / inference-profile ID enabled in your account (verify with scripts/check_env.py)
+  TextModelRegion:
+    Type: String
+    Default: ap-south-1
+  ImageModelRegion:
+    Type: String
+    Default: us-east-1
+    Description: Region where Amazon Nova Canvas is available
+  AllowedOrigin:
+    Type: String
+    Default: '*'
+    Description: CORS origin for the API and bucket (set to your Amplify URL later)
+
+Globals:
+  Function:
+    Runtime: python3.12
+    CodeUri: src/
+    Timeout: 30
+    MemorySize: 512
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref StoriesTable
+        BUCKET_NAME: !Ref StoryBucket
+        TEXT_MODEL_ID: !Ref TextModelId
+        TEXT_MODEL_REGION: !Ref TextModelRegion
+        IMAGE_MODEL_REGION: !Ref ImageModelRegion
+        TOPIC_ARN: !Ref NotifyTopic
+
+Resources:
+  StoryBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-30d
+            Status: Enabled
+            ExpirationInDays: 30
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [GET, PUT, HEAD]
+            AllowedOrigins: [!Ref AllowedOrigin]
+            AllowedHeaders: ['*']
+            ExposedHeaders: [ETag, Content-Length, Content-Range, Accept-Ranges]
+            MaxAge: 3000
+
+  StoriesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: story_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: story_id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  NotifyTopic:
+    Type: AWS::SNS::Topic
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: ['*']
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10   # protects your $200 credits from abuse
+        ThrottlingRateLimit: 5
+
+  # ---------------- API functions ----------------
+  CreateStoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.create_story.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: sns:Subscribe
+              Resource: !Ref NotifyTopic
+        - DynamoDBCrudPolicy: {TableName: !Ref StoriesTable}
+        - S3WritePolicy: {BucketName: !Ref StoryBucket}
+      Events:
+        Create:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /stories, Method: POST}
+
+  StartStoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.start_story.handler
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref StoryStateMachine
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref StoriesTable}
+        - S3ReadPolicy: {BucketName: !Ref StoryBucket}
+        - Statement:
+            - Effect: Allow
+              Action: states:StartExecution
+              Resource: !Ref StoryStateMachine
+      Events:
+        Start:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/stories/{story_id}/start', Method: POST}
+
+  GetStoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.get_story.handler
+      Policies:
+        - DynamoDBReadPolicy: {TableName: !Ref StoriesTable}
+        - S3ReadPolicy: {BucketName: !Ref StoryBucket}
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/stories/{story_id}', Method: GET}
+
+  FinishStoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.finish_story.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref StoriesTable}
+        - Statement:
+            - Effect: Allow
+              Action: sns:Publish
+              Resource: !Ref NotifyTopic
+      Events:
+        Finish:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/stories/{story_id}/finish', Method: POST}
+
+  ApproveStoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.approve_story.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref StoriesTable}
+      Events:
+        Approve:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: '/stories/{story_id}/approve', Method: POST}
+
+  # ---------------- Pipeline (Step Functions) functions ----------------
+  SetStatusFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.set_status.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref StoriesTable}
+
+  PrepareTranscriptFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.prepare_transcript.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref StoriesTable}
+        - S3ReadPolicy: {BucketName: !Ref StoryBucket}
+
+  GenerateStoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.generate_story.handler
+      Timeout: 300
+      MemorySize: 1024
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref StoriesTable}
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: '*'   # inference profiles span regions; tighten after the hackathon
+
+  RenderAudioFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.render_audio.handler
+      Timeout: 60
+      Policies:
+        - S3WritePolicy: {BucketName: !Ref StoryBucket}
+        - Statement:
+            - Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: '*'
+
+  RenderImageFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.render_image.handler
+      Timeout: 180
+      Policies:
+        - S3WritePolicy: {BucketName: !Ref StoryBucket}
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: '*'
+
+  FinalizeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.finalize.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref StoriesTable}
+
+  StoryStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      DefinitionUri: statemachine/story.asl.json
+      DefinitionSubstitutions:
+        BucketName: !Ref StoryBucket
+        SetStatusFunctionArn: !GetAtt SetStatusFunction.Arn
+        PrepareTranscriptFunctionArn: !GetAtt PrepareTranscriptFunction.Arn
+        GenerateStoryFunctionArn: !GetAtt GenerateStoryFunction.Arn
+        RenderAudioFunctionArn: !GetAtt RenderAudioFunction.Arn
+        RenderImageFunctionArn: !GetAtt RenderImageFunction.Arn
+        FinalizeFunctionArn: !GetAtt FinalizeFunction.Arn
+      Policies:
+        - LambdaInvokePolicy: {FunctionName: !Ref SetStatusFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref PrepareTranscriptFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref GenerateStoryFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref RenderAudioFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref RenderImageFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref FinalizeFunction}
+        - S3CrudPolicy: {BucketName: !Ref StoryBucket}
+        - Statement:
+            - Effect: Allow
+              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob]
+              Resource: '*'
+
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
+  BucketName:
+    Value: !Ref StoryBucket
+  StateMachineArn:
+    Value: !Ref StoryStateMachine

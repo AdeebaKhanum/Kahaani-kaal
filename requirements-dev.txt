@@ -1,0 +1,4 @@
+boto3
+pytest
+strands-agents>=1.0.0
+cfn-lint

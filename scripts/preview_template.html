@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kahaani-Kaal preview</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;background:#fff8ef;color:#3b2a1a}
+img{width:100%;border-radius:16px;background:#f0e2cf;min-height:180px;object-fit:cover}
+button{font-size:1.1rem;padding:14px 18px;border-radius:14px;border:0;background:#e07a1f;color:#fff;margin:6px 6px 6px 0;cursor:pointer}
+button.ghost{background:#d9c7ae;color:#3b2a1a}p{font-size:1.2rem;line-height:1.6}
+</style>
+<div id="app"></div>
+<script id="data" type="application/json">__STORY_JSON__</script>
+<script>
+const story = JSON.parse(document.getElementById('data').textContent);
+const app = document.getElementById('app');
+const byId = Object.fromEntries(story.scenes.map(s => [s.id, s]));
+const gp = story.grandparent || {};
+const narrator = new Audio();
+const el = (tag, text, parent) => { const e = document.createElement(tag); if (text) e.textContent = text; (parent || app).appendChild(e); return e; };
+
+function playSegment(seg) {            // plays [start,end] of the grandparent's ORIGINAL recording
+  return new Promise(done => {
+    if (!gp.audio_url || !seg) return done();
+    const a = new Audio(gp.audio_url);
+    const stop = () => { a.pause(); done(); };
+    a.addEventListener('loadedmetadata', () => { a.currentTime = seg.start; a.play().catch(done); });
+    a.addEventListener('timeupdate', () => { if (a.currentTime >= seg.end) stop(); });
+    a.addEventListener('ended', stop); a.addEventListener('error', () => done());
+  });
+}
+function playNarration(url, skipBtn) {
+  return new Promise(done => {
+    if (!url) return done();
+    narrator.src = url; narrator.onended = done; narrator.onerror = done;
+    skipBtn.onclick = () => { narrator.pause(); done(); };
+    narrator.play().catch(done);
+  });
+}
+function home() {
+  app.innerHTML = ''; el('h1', story.title);
+  const b = el('button', 'Begin the story'); b.onclick = begin;
+}
+async function begin() {
+  if (gp.opening) {
+    app.innerHTML = ''; el('h1', story.title);
+    el('p', '🎙️ ' + (gp.grandparent_name || 'Your grandparent') + ' begins…');
+    await playSegment(gp.opening);
+  }
+  show(story.start_scene);
+}
+async function show(id) {
+  const s = byId[id]; app.innerHTML = '';
+  const img = el('img'); if (s.image_url) img.src = s.image_url;
+  el('p', s.text);
+  const skip = el('button', 'Skip narration'); skip.className = 'ghost';
+  await playNarration(s.audio_url, skip); skip.remove();
+  if (s.is_ending) {
+    if (gp.closing) { el('p', '🎙️ …'); await playSegment(gp.closing); }
+    el('h2', 'The End'); el('p', story.moral);
+    const r = el('button', 'Play again'); r.onclick = home; return;
+  }
+  el('h3', 'What happens next?');
+  s.choices.forEach(c => { const b = el('button', c.label); b.onclick = () => show(c.next); });
+}
+home();
+</script>

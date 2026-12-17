@@ -1,0 +1,456 @@
+{
+  "Comment": "Kahaani-Kaal: recording -> branching audio/visual story",
+  "StartAt": "SetTranscribing",
+  "States": {
+    "SetTranscribing": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${SetStatusFunctionArn}",
+        "Payload": {
+          "story_id.$": "$.story_id",
+          "status": "TRANSCRIBING",
+          "progress": "Listening to the story…"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2.0
+        }
+      ],
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "Next": "StartTranscription"
+    },
+    "StartTranscription": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:transcribe:startTranscriptionJob",
+      "Parameters": {
+        "TranscriptionJobName.$": "States.Format('kk-{}-{}', $.story_id, $$.Execution.Name)",
+        "Media": {
+          "MediaFileUri.$": "States.Format('s3://${BucketName}/{}', $.audio_key)"
+        },
+        "IdentifyLanguage": true,
+        "LanguageOptions": [
+          "en-IN",
+          "hi-IN"
+        ],
+        "OutputBucketName": "${BucketName}",
+        "OutputKey.$": "States.Format('transcripts/{}.json', $.story_id)"
+      },
+      "ResultSelector": {
+        "TranscriptionJob": {
+          "TranscriptionJobName.$": "$.TranscriptionJob.TranscriptionJobName"
+        }
+      },
+      "ResultPath": "$.transcribe_job",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "Next": "WaitForTranscribe"
+    },
+    "WaitForTranscribe": {
+      "Type": "Wait",
+      "Seconds": 5,
+      "Next": "GetTranscription"
+    },
+    "GetTranscription": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:transcribe:getTranscriptionJob",
+      "Parameters": {
+        "TranscriptionJobName.$": "$.transcribe_job.TranscriptionJob.TranscriptionJobName"
+      },
+      "ResultSelector": {
+        "TranscriptionJob": {
+          "TranscriptionJobName.$": "$.TranscriptionJob.TranscriptionJobName",
+          "TranscriptionJobStatus.$": "$.TranscriptionJob.TranscriptionJobStatus"
+        }
+      },
+      "ResultPath": "$.transcribe_job",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Transcribe.LimitExceededException",
+            "Transcribe.InternalFailureException"
+          ],
+          "IntervalSeconds": 3,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "Next": "IsTranscribeDone"
+    },
+    "IsTranscribeDone": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.transcribe_job.TranscriptionJob.TranscriptionJobStatus",
+          "StringEquals": "COMPLETED",
+          "Next": "PrepareTranscript"
+        },
+        {
+          "Variable": "$.transcribe_job.TranscriptionJob.TranscriptionJobStatus",
+          "StringEquals": "FAILED",
+          "Next": "TranscribeFailed"
+        }
+      ],
+      "Default": "WaitForTranscribe"
+    },
+    "TranscribeFailed": {
+      "Type": "Pass",
+      "Result": {
+        "Error": "TranscribeFailed",
+        "Cause": "Amazon Transcribe job failed"
+      },
+      "ResultPath": "$.error",
+      "Next": "MarkFailed"
+    },
+    "PrepareTranscript": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${PrepareTranscriptFunctionArn}",
+        "Payload": {
+          "story_id.$": "$.story_id"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2.0
+        }
+      ],
+      "ResultSelector": {
+        "language_code.$": "$.Payload.language_code"
+      },
+      "ResultPath": "$.transcript_info",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "Next": "SetWriting"
+    },
+    "SetWriting": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${SetStatusFunctionArn}",
+        "Payload": {
+          "story_id.$": "$.story_id",
+          "status": "WRITING",
+          "progress": "Writing the adventure…"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2.0
+        }
+      ],
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "Next": "GenerateStory"
+    },
+    "GenerateStory": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${GenerateStoryFunctionArn}",
+        "Payload": {
+          "story_id.$": "$.story_id"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "StoryGenerationError"
+          ],
+          "IntervalSeconds": 3,
+          "MaxAttempts": 1,
+          "BackoffRate": 1.0
+        },
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2.0
+        }
+      ],
+      "ResultSelector": {
+        "scenes.$": "$.Payload.scenes"
+      },
+      "ResultPath": "$.generated",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "Next": "SetRendering"
+    },
+    "SetRendering": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${SetStatusFunctionArn}",
+        "Payload": {
+          "story_id.$": "$.story_id",
+          "status": "RENDERING",
+          "progress": "Painting pictures and recording narration…"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2.0
+        }
+      ],
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "Next": "RenderScenes"
+    },
+    "RenderScenes": {
+      "Type": "Map",
+      "ItemsPath": "$.generated.scenes",
+      "MaxConcurrency": 3,
+      "ResultPath": "$.rendered",
+      "ItemProcessor": {
+        "ProcessorConfig": {
+          "Mode": "INLINE"
+        },
+        "StartAt": "AudioAndImage",
+        "States": {
+          "AudioAndImage": {
+            "Type": "Parallel",
+            "End": true,
+            "Branches": [
+              {
+                "StartAt": "RenderAudio",
+                "States": {
+                  "RenderAudio": {
+                    "Type": "Task",
+                    "Resource": "arn:aws:states:::lambda:invoke",
+                    "Parameters": {
+                      "FunctionName": "${RenderAudioFunctionArn}",
+                      "Payload": {
+                        "story_id.$": "$.story_id",
+                        "scene_id.$": "$.scene_id",
+                        "text.$": "$.text",
+                        "language.$": "$.language"
+                      }
+                    },
+                    "Retry": [
+                      {
+                        "ErrorEquals": [
+                          "Lambda.ServiceException",
+                          "Lambda.AWSLambdaException",
+                          "Lambda.SdkClientException",
+                          "Lambda.TooManyRequestsException"
+                        ],
+                        "IntervalSeconds": 2,
+                        "MaxAttempts": 4,
+                        "BackoffRate": 2.0
+                      }
+                    ],
+                    "OutputPath": "$.Payload",
+                    "End": true
+                  }
+                }
+              },
+              {
+                "StartAt": "RenderImage",
+                "States": {
+                  "RenderImage": {
+                    "Type": "Task",
+                    "Resource": "arn:aws:states:::lambda:invoke",
+                    "Parameters": {
+                      "FunctionName": "${RenderImageFunctionArn}",
+                      "Payload": {
+                        "story_id.$": "$.story_id",
+                        "scene_id.$": "$.scene_id",
+                        "image_prompt.$": "$.image_prompt",
+                        "seed.$": "$.seed"
+                      }
+                    },
+                    "Retry": [
+                      {
+                        "ErrorEquals": [
+                          "Lambda.ServiceException",
+                          "Lambda.AWSLambdaException",
+                          "Lambda.SdkClientException",
+                          "Lambda.TooManyRequestsException"
+                        ],
+                        "IntervalSeconds": 2,
+                        "MaxAttempts": 4,
+                        "BackoffRate": 2.0
+                      }
+                    ],
+                    "OutputPath": "$.Payload",
+                    "End": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "Next": "Finalize"
+    },
+    "Finalize": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${FinalizeFunctionArn}",
+        "Payload": {
+          "story_id.$": "$.story_id",
+          "rendered.$": "$.rendered"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2.0
+        }
+      ],
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "End": true
+    },
+    "MarkFailed": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${SetStatusFunctionArn}",
+        "Payload": {
+          "story_id.$": "$.story_id",
+          "error.$": "$.error"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2.0
+        }
+      ],
+      "ResultPath": null,
+      "Next": "PipelineFailed"
+    },
+    "PipelineFailed": {
+      "Type": "Fail",
+      "Error": "PipelineFailed",
+      "Cause": "See DynamoDB error_detail"
+    }
+  }
+}

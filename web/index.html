@@ -1,0 +1,214 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kahaani-Kaal · Dadi's voice, a child's adventure</title><meta name="theme-color" content="#fff4e0">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#fff4e0;--paper:#fffaf1;--ink:#2b1d3a;--mut:#6f5f7c;--gold:#ffb703;--coral:#ff5d73;--teal:#2ec4b6;--indigo:#5b4ccf}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:var(--bg) radial-gradient(#2b1d3a1c 1.3px,transparent 1.4px) 0 0/24px 24px;color:var(--ink);font:600 17px/1.55 Nunito,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.logo{font-family:Fraunces,Georgia,serif;font-weight:900;line-height:1.08;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}[hidden]{display:none!important}
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden}
+.aurora i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(80px);opacity:.75;animation:drift 24s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:#ffd6a5;left:-15vmax;top:-22vmax}.aurora i:nth-child(2){background:#d4c4ff;right:-20vmax;bottom:-25vmax;animation-delay:-8s}.aurora i:nth-child(3){background:#b8f0e3;left:35vw;top:40vh;opacity:.5;animation-delay:-14s}
+@keyframes drift{to{transform:translate(7vmax,5vmax) scale(1.12)}}
+#snow{position:fixed;inset:0;z-index:1;pointer-events:none}
+nav{position:fixed;inset:0 0 auto;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 22px 12px;background:var(--bg);border-bottom:3px solid var(--ink)}
+nav:after{content:"";position:absolute;left:0;right:0;top:100%;height:36px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='36'%3E%3Cpath d='M0 2h120' stroke='%232b1d3a' stroke-width='3'/%3E%3Cpath d='M6 3h22L17 30z' fill='%23ff5d73' stroke='%232b1d3a' stroke-width='2'/%3E%3Cpath d='M36 3h22L47 30z' fill='%23ffb703' stroke='%232b1d3a' stroke-width='2'/%3E%3Cpath d='M66 3h22L77 30z' fill='%232ec4b6' stroke='%232b1d3a' stroke-width='2'/%3E%3Cpath d='M96 3h22l-11 27z' fill='%235b4ccf' stroke='%232b1d3a' stroke-width='2'/%3E%3C/svg%3E") repeat-x}
+.logo{font-size:1.45rem;cursor:pointer;display:flex;gap:8px;align-items:center}.logo b{display:inline-block;animation:flick 3s infinite}
+@keyframes flick{50%{transform:scale(1.2) rotate(8deg)}}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:99px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:900 1rem Nunito,sans-serif;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s,background .2s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink);background:#fff3c4}.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.pri{background:var(--gold)}.btn.pri:hover{background:#ffc83d}
+main{position:relative;z-index:2;max-width:1060px;margin:0 auto;padding:118px 22px 70px}
+.view{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}}
+.eyebrow{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:3px 14px;font-weight:900;letter-spacing:.06em;font-size:.78rem;text-transform:uppercase;transform:rotate(-1.5deg);box-shadow:3px 3px 0 var(--ink)}
+.hero{padding:4vh 0 34px}.hero h1{font-size:clamp(2.7rem,8vw,5.2rem);margin:18px 0 16px}
+.shim{background:linear-gradient(transparent 60%,#ffc83d 60% 92%,transparent 92%) no-repeat;background-size:0 100%;padding:0 .08em;animation:hl 1.1s .5s cubic-bezier(.3,.7,.2,1) forwards}@keyframes hl{to{background-size:100% 100%}}
+.lead{color:#58486a;font-size:1.2rem;margin-bottom:24px;max-width:560px}.row{display:flex;gap:14px;flex-wrap:wrap}
+.collage{position:relative;height:340px;margin-top:20px}
+.stk{position:absolute;display:grid;place-items:center;width:118px;height:118px;border:3px solid var(--ink);border-radius:28px;box-shadow:6px 6px 0 var(--ink);font-size:3.6rem;font-style:normal;transform:rotate(var(--r));animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-13px) rotate(calc(var(--r) * -.5))}}
+.s1{--r:-8deg;left:4%;top:4%;background:#ffd166}.s2{--r:6deg;left:46%;top:0;background:#a8e6cf;animation-delay:-1s}.s3{--r:-4deg;left:22%;top:38%;background:#ffb4c0;animation-delay:-2s}.s4{--r:9deg;left:62%;top:42%;background:#cfc4ff;animation-delay:-3s}.s5{--r:-6deg;left:6%;top:74%;background:#bde3ff;width:96px;height:96px;font-size:3rem;animation-delay:-4s}
+@media(min-width:860px){.hero{display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:20px}.collage{margin:0}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;margin:18px 0 36px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:24px;padding:22px;box-shadow:6px 6px 0 var(--ink);transform:rotate(var(--t,0));animation:rise .7s both;animation-delay:calc(var(--i,0)*90ms);transition:transform .25s,box-shadow .25s}
+.grid .card:nth-child(odd){--t:-.7deg}.grid .card:nth-child(even){--t:.7deg}
+.card:hover{transform:translate(-3px,-3px) rotate(0);box-shadow:9px 9px 0 var(--ink)}
+.card h3{font-size:1.25rem;margin:8px 0 4px}.card p{color:var(--mut);font-size:.95rem;font-weight:600}.ic{font-size:2.2rem}
+.grid>.card:nth-child(4n+1){background:#fff0cf}.grid>.card:nth-child(4n+2){background:#dff6ee}.grid>.card:nth-child(4n+3){background:#ffe1e6}.grid>.card:nth-child(4n+4){background:#e8e2ff}
+h2{font-size:2rem;margin:30px 0 6px}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.stat{padding:6px 16px;border-radius:99px;background:#fff;border:2.5px solid var(--ink);font-weight:900;box-shadow:3px 3px 0 var(--ink)}
+.chip{display:inline-block;padding:2px 11px;border-radius:99px;border:2px solid var(--ink);font-size:.78rem;font-weight:900;background:#c9f2ec}.chip.w{background:#ffe6a3}.chip.f{background:#ffc9d1}
+.thumb{height:124px;border-radius:16px;overflow:hidden;position:relative;margin-bottom:12px;border:3px solid var(--ink)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:20px 0}@media(max-width:760px){.split{grid-template-columns:1fr}}
+label{display:block;font-weight:900;font-size:.85rem;color:var(--mut);margin:12px 0 5px}
+input[type=text],input[type=email]{width:100%;padding:12px 15px;border-radius:14px;border:3px solid var(--ink);background:#fffdf7;color:var(--ink);font:700 1rem Nunito,sans-serif;outline:0;transition:box-shadow .2s}
+input:focus{box-shadow:4px 4px 0 var(--gold)}
+.rec{text-align:center;background:#fffdf0}.wave{width:100%;height:90px;display:block}.time{font:900 2.2rem Fraunces,serif;margin:6px 0}
+.mic{width:100px;height:100px;border-radius:50%;border:3px solid var(--ink);font-size:2.5rem;cursor:pointer;background:var(--gold);box-shadow:5px 5px 0 var(--ink);transition:transform .15s,box-shadow .15s}.mic:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.mic.on{background:var(--coral);animation:ping 1.3s infinite}@keyframes ping{0%{box-shadow:5px 5px 0 var(--ink),0 0 0 0 #ff5d7388}100%{box-shadow:5px 5px 0 var(--ink),0 0 0 26px #ff5d7300}}
+.mut{color:var(--mut);font-size:.9rem;font-weight:700}audio{width:100%;margin-top:10px}
+.steps{display:flex;justify-content:space-between;gap:8px;margin:36px 0;position:relative}
+.steps:before{content:"";position:absolute;left:8%;right:8%;top:35px;height:6px;border-radius:9px;background:#2b1d3a22}
+.steps:after{content:"";position:absolute;left:8%;top:35px;height:6px;border-radius:9px;width:calc(84% * var(--p,0));background:var(--coral);transition:width 1s}
+.step{flex:1;text-align:center;position:relative;z-index:1;opacity:.55;transition:.5s}.step.on{opacity:1}
+.step i{display:grid;place-items:center;width:70px;height:70px;margin:0 auto 8px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-size:1.8rem;font-style:normal}
+.step.cur i{background:var(--gold);animation:wob 1.2s ease-in-out infinite}@keyframes wob{50%{transform:translateY(-8px) rotate(-6deg)}}
+.step.done i{background:var(--teal)}.step b{display:block}
+.pv{display:flex;gap:18px;overflow-x:auto;padding:6px 8px 22px;scroll-snap-type:x mandatory}.pv .card{min-width:260px;max-width:260px;scroll-snap-align:start;padding:14px}.pv p{font-size:.85rem}
+.link{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-radius:18px;background:#fff;border:3px dashed var(--ink);word-break:break-all;margin:12px 0}
+.feed li{list-style:none;padding:12px 16px;margin:10px 0;border-radius:16px;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);animation:rise .5s both}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:99;padding:12px 24px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:900;animation:rise .4s both}
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.kb{animation:kb 18s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.13) translate(-1.5%,-1%)}}
+.ph{background:radial-gradient(circle at 30% 25%,hsl(var(--a) 90% 84%),hsl(var(--b) 85% 68%))}
+.ph span{position:absolute;inset:0;display:grid;place-items:center;font-size:min(38vw,220px);animation:bob 5s ease-in-out infinite;filter:drop-shadow(0 16px 16px #2b1d3a40)}
+.thumb .ph span{font-size:68px}@keyframes bob{50%{transform:translateY(-14px) rotate(3deg)}}
+.player{position:fixed;inset:0;z-index:10;background:var(--bg);animation:fade .6s both}@keyframes fade{from{opacity:0}}
+.layer{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}.layer.on{opacity:1}.shade{display:none}
+.hud{position:absolute;top:calc(112px + env(safe-area-inset-top));left:18px;display:flex;gap:14px;align-items:center;z-index:3}
+.dots{display:flex;gap:7px;padding:8px 12px;border-radius:99px;background:#fff;border:3px solid var(--ink)}.dots i{width:10px;height:10px;border-radius:50%;background:#2b1d3a33;animation:pop .5s both}.dots i:last-child{background:var(--coral)}@keyframes pop{from{transform:scale(0)}}
+.panel{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:840px;max-height:60vh;overflow:auto;margin:auto;padding:22px 24px;z-index:3;background:var(--paper);border:3px solid var(--ink);border-radius:28px;box-shadow:7px 7px 0 var(--ink)}
+.txt{font:700 clamp(1.05rem,2.5vw,1.4rem)/1.6 Nunito,sans-serif}.txt span{opacity:0;animation:w .6s forwards;animation-delay:calc(var(--i)*55ms);display:inline-block;margin-right:.28em}@keyframes w{from{opacity:0;transform:translateY(8px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}@media(max-width:620px){.choices{grid-template-columns:1fr}}
+.ch{padding:16px;border-radius:20px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:900 1.08rem Nunito,sans-serif;cursor:pointer;box-shadow:4px 4px 0 var(--ink);animation:rise .6s both;animation-delay:calc(var(--i)*140ms);transition:transform .15s,box-shadow .15s,background .2s}
+.ch:nth-child(1){background:#fff0cf}.ch:nth-child(2){background:#dff6ee}.ch:nth-child(3){background:#ffe1e6}
+.ch:hover{transform:translate(-2px,-2px) rotate(-.6deg);box-shadow:7px 7px 0 var(--ink)}.ch.pick{background:var(--gold);transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}.ch.off{opacity:.3;pointer-events:none}
+.gp{display:flex;gap:14px;align-items:center;font-weight:900}.gp b{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--coral);border:3px solid var(--ink);font-size:1.4rem;animation:ping 1.4s infinite}
+.skip{position:absolute;right:18px;top:calc(112px + env(safe-area-inset-top));z-index:4;font-size:.85rem;padding:7px 14px}
+.end{position:absolute;inset:0;z-index:6;display:grid;place-items:center;overflow-y:auto;padding:130px 18px 30px;background:#fff4e0f2;animation:fade .8s both}
+.end>div{max-width:680px;width:100%;text-align:center}.end h1{font-size:clamp(2.4rem,7vw,4rem)}
+.map{width:100%;margin:14px 0}.map path{fill:none;stroke:#2b1d3a30;stroke-width:3}.map path.t{stroke:var(--coral);stroke-width:6;stroke-linecap:round;stroke-dasharray:600;animation:dash 1.6s both}@keyframes dash{from{stroke-dashoffset:600}}
+.map circle.n{fill:#fff;stroke:var(--ink);stroke-width:3}.map circle.v{fill:#ffd166;stroke-width:4}.map text{font-size:22px;text-anchor:middle}.map g{opacity:.6}.map g.v{opacity:1}
+.ln{position:absolute;bottom:-50px;font-size:2rem;font-style:normal;z-index:7;pointer-events:none;animation:up var(--d) linear var(--w) forwards}@keyframes up{to{transform:translateY(-115vh) rotate(18deg);opacity:0}}
+.poster{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:24px;background:#fff4e0e8;backdrop-filter:blur(6px)}.poster h1{font-size:clamp(2.2rem,7vw,4.4rem);margin:14px 0 26px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style></head><body>
+<div class="aurora"><i></i><i></i><i></i></div><canvas id="snow"></canvas>
+<nav><div class="logo" onclick="location.hash='#/'"><b>🪔</b>Kahaani-Kaal</div><a class="btn" href="#/new">＋ New story</a></nav>
+<main id="v"></main>
+<script>
+const $=(s,r=document)=>r.querySelector(s),API=(window.KK_API||'').replace(/\/$/,''),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const h=x=>{const t=document.createElement('template');t.innerHTML=x.trim();return t.content.firstChild};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const toast=m=>{const t=h(`<div class="toast">${esc(m)}</div>`);document.body.append(t);setTimeout(()=>t.remove(),2600)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Link copied ✨')}catch{prompt('Copy this link',t)}};
+const kidLink=id=>location.href.split('#')[0]+'#/play/'+id;
+async function api(p,o={}){const r=await fetch(API+p,{...o,headers:o.body?{'Content-Type':'application/json'}:{}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+let cleanups=[],token=0;const onLeave=f=>cleanups.push(f);
+function stopAll(){cleanups.forEach(f=>{try{f()}catch{}});cleanups=[];window.speechSynthesis?.cancel()}
+/* snow */
+(()=>{const c=$('#snow'),x=c.getContext('2d');if(!x||matchMedia('(prefers-reduced-motion:reduce)').matches)return;let W,H;const f=[],rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener('resize',rs);
+for(let i=0;i<90;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.6,s:Math.random()*.8+.3,d:Math.random()*6});
+(function t(){x.clearRect(0,0,W,H);x.fillStyle='rgba(95,150,215,.55)';for(const p of f){p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}requestAnimationFrame(t)})()})();
+/* art: real illustration if present, else an animated painted placeholder */
+const EMO=[[/fog|mist/,'🌫️'],[/bonfire|fire|flame/,'🔥'],[/chai|tea|kettle/,'☕'],[/bell|temple|diya/,'🛕'],[/banyan|tree/,'🌳'],[/sun|golden/,'🌅'],[/kite/,'🪁'],[/rajai|blanket|shawl/,'🧣'],[/snow/,'❄️'],[/bird|sparrow/,'🐦']];
+const emo=s=>(EMO.find(([r])=>r.test((s.text||'').toLowerCase()))||[0,'❄️'])[1];
+const hue=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))%360;return x};
+const art=s=>{const a=hue(s.id+(s.text||'').slice(0,16)),ph=`<div class="art kb ph" style="--a:${a};--b:${(a+60)%360}"><span>${emo(s)}</span></div>`;
+ return s.image_url?`<div class="art"><img class="art kb" src="${esc(s.image_url)}" alt="" onerror="this.parentNode.outerHTML=this.parentNode.dataset.f" ></div>`.replace('<div class="art">',`<div class="art" data-f="${esc(ph)}">`):ph};
+/* data */
+const load=id=>api('/stories/'+id);
+/* router */
+const routes={'':home,new:newStory,s:status,play};
+function route(){const [,p,a,b]=(location.hash||'#/').split('/');mount(routes[p||'']||home,a,b)}
+async function mount(v,a,b){const t=++token;stopAll();const m=$('#v');m.innerHTML='';const el=h('<div class="view"></div>');m.append(el);scrollTo(0,0);
+ try{await v(el,a,b,()=>t!==token)}catch(e){el.innerHTML=`<div class="card"><h3>😕 Something went wrong</h3><p>${esc(e.message)}</p><br><a class="btn" href="#/">Back home</a></div>`}}
+addEventListener('hashchange',route);
+/* HOME */
+async function home(el){
+ el.innerHTML=`<section class="hero"><div><p class="eyebrow">✦ Winter Hacks 2026 · built on AWS</p><h1>Dadi's voice.<br><span class="shim">A child's adventure.</span></h1><p class="lead">Record a winter story in English or Hindi. We turn it into a choose-your-own-adventure with pictures and narration, and Dadi hears how it ended.</p><div class="row"><a class="btn pri" href="#/new">🎙️ Record a story</a></div><div id="bn"></div></div><div class="collage"><i class="stk s1">🪔</i><i class="stk s2">🐦</i><i class="stk s3">☕</i><i class="stk s4">🛕</i><i class="stk s5">🌫️</i></div></section>
+ <section class="grid">${[['🎙️','Her real voice','The story opens and closes with the grandparent’s own recording.'],['🪄','Branching tales','A Strands agent weaves choices, endings and a gentle moral.'],['🎨','Painted & narrated','Nova Canvas paints. Polly reads in en-IN and hi-IN.'],['💌','Dadi gets a note','When the child finishes, she hears which path they took.']].map(([e,t,d],i)=>`<div class="card" style="--i:${i}"><div class="ic">${e}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</section>
+ <h2>Your stories</h2><div class="stats" id="st"></div><div class="grid" id="mine"></div>`;
+ if(!API)fetch('/health').then(r=>r.json()).then(j=>{if(!j.ok)throw 0}).catch(()=>{$('#bn',el).innerHTML='<div class="card" style="margin-top:18px;background:#ffe1e6"><h3>⚠️ Backend not running</h3><p>Start it with <b>python scripts/dev_server.py</b> and open <b>http://localhost:8000</b> (not a plain file server).</p></div>'});
+ const mine=ls.get('kk_stories',[]),box=$('#mine',el);
+ if(!mine.length)box.append(h('<div class="card"><div class="ic">🌙</div><h3>No stories yet</h3><p>Your first one is two minutes of talking away.</p></div>'));
+ const rs=await Promise.allSettled(mine.map(m=>load(m.id)));let plays=0;
+ rs.forEach((r,i)=>{const m=mine[i],j=r.status==='fulfilled'?r.value:null,s=j?.story,pc=j?.play_count||0;plays+=pc;
+  const chip=!j?'<span class="chip f">unavailable</span>':j.status==='READY'?'<span class="chip">ready</span>':j.status==='FAILED'?'<span class="chip f">failed</span>':'<span class="chip w">brewing…</span>';
+  box.append(h(`<div class="card" style="--i:${i}"><div class="thumb">${s?art(s.scenes[0]):'<div class="art ph" style="--a:240;--b:280"><span>🌙</span></div>'}</div>${chip}<h3>${esc(s?.title||m.name||'Untitled')}</h3><p>${pc} play${pc==1?'':'s'}</p><div class="row" style="margin-top:12px"><a class="btn" href="#/s/${m.id}">Open</a><button class="btn" data-c="${m.id}">🔗</button></div></div>`))});
+ box.onclick=e=>{const b=e.target.closest('[data-c]');if(b)copy(kidLink(b.dataset.c))};
+ $('#st',el).innerHTML=`<span class="stat">📚 ${mine.length} stories</span><span class="stat">🧒 ${plays} plays</span><span class="stat">💌 ${plays} notes to Dadi</span>`}
+/* NEW STORY */
+async function newStory(el){
+ const nm=ls.get('kk_names',{});let blob=null,rec,stream,raf,tm;
+ el.innerHTML=`<p class="eyebrow">Step 1 of 1</p><h2 style="margin-top:6px">Tell the story</h2><p class="mut">Speak like it's bedtime. One to two minutes is perfect. Hindi, English, or both.</p>
+ <div class="split"><div class="card"><label>Storyteller</label><input type="text" id="gp" maxlength="40" placeholder="Dadi" value="${esc(nm.gp||'')}"><label>Grandchild</label><input type="text" id="gc" maxlength="40" placeholder="Aarav" value="${esc(nm.gc||'')}"><label>Email for "your grandchild finished!" notes (optional)</label><input type="email" id="em" placeholder="dadi@example.com" value="${esc(nm.em||'')}"><p class="mut" style="margin-top:8px">AWS will send a one-time confirmation email first.</p></div>
+ <div class="card rec"><canvas class="wave" id="wv" width="500" height="90"></canvas><div class="time" id="tm">0:00</div><button class="mic" id="mic">🎙️</button><p class="mut" id="hint" style="margin-top:10px">Tap to record · max 2:30</p><div id="pv"></div><p class="mut" style="margin-top:12px">or <label style="display:inline;color:var(--gold);cursor:pointer;text-decoration:underline">upload a file<input type="file" id="fl" accept="audio/*" hidden></label></p></div></div>
+ <button class="btn pri" id="go" disabled>✨ Make the adventure</button>`;
+ const mic=$('#mic',el),wv=$('#wv',el),cx=wv.getContext('2d'),setBlob=b=>{blob=b;$('#go',el).disabled=!b;$('#pv',el).innerHTML=b?`<audio controls src="${URL.createObjectURL(b)}"></audio>`:''};
+ const stop=()=>{try{rec?.state==='recording'&&rec.stop()}catch{}stream?.getTracks().forEach(t=>t.stop());cancelAnimationFrame(raf);clearInterval(tm);mic.classList.remove('on');mic.textContent='🎙️'};onLeave(stop);
+ mic.onclick=async()=>{if(rec?.state==='recording')return stop();
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{return toast('Microphone blocked. Try uploading a file.')}
+  const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t)),ch=[];
+  rec=new MediaRecorder(stream,mt?{mimeType:mt}:{});rec.ondataavailable=e=>e.data.size&&ch.push(e.data);rec.onstop=()=>setBlob(new Blob(ch,{type:(rec.mimeType||'audio/webm').split(';')[0]}));rec.start();
+  const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=64;ac.createMediaStreamSource(stream).connect(an);const d=new Uint8Array(32);
+  (function draw(){raf=requestAnimationFrame(draw);an.getByteFrequencyData(d);cx.clearRect(0,0,500,90);d.forEach((v,i)=>{const hh=Math.max(4,v/255*80);cx.fillStyle=`hsl(${8+i*5} 90% 55%)`;cx.beginPath();cx.roundRect(i*15.6+4,45-hh/2,9,hh,5);cx.fill()})})();
+  const s=Date.now();mic.classList.add('on');mic.textContent='⏹';setBlob(null);tm=setInterval(()=>{const e=(Date.now()-s)/1000|0;$('#tm',el).textContent=`${e/60|0}:${String(e%60).padStart(2,'0')}`;if(e>=150)stop()},250)};
+ $('#fl',el).onchange=e=>{const f=e.target.files[0];if(f)setBlob(f)};
+ $('#go',el).onclick=async()=>{const b=$('#go',el);b.disabled=true;b.textContent='Uploading…';
+  const names={gp:$('#gp',el).value,gc:$('#gc',el).value,em:$('#em',el).value};ls.set('kk_names',names);
+  try{const j=await api('/stories',{method:'POST',body:JSON.stringify({content_type:blob.type||'audio/mp4',grandparent_name:names.gp,grandchild_name:names.gc,grandparent_email:names.em})});
+   const r=await fetch(j.upload_url,{method:'PUT',headers:j.upload_headers,body:blob});if(!r.ok)throw new Error('Upload failed ('+r.status+')');
+   await api(`/stories/${j.story_id}/start`,{method:'POST'});const id=j.story_id;if(j.notify_confirmation_sent)toast('Check your inbox to confirm notifications 💌');
+   const l=ls.get('kk_stories',[]).filter(x=>x.id!==id);l.unshift({id,name:names.gc?names.gc+"'s story":'New story'});ls.set('kk_stories',l);location.hash='#/s/'+id}
+  catch(e){toast(e.message);b.disabled=false;b.textContent='✨ Make the adventure'}}}
+/* STATUS + REVIEW */
+async function status(el,id,_,dead){
+ const S=[['👂','Listening','Reading the voice'],['✍️','Writing','Weaving the tale'],['🎨','Painting','Pictures & narration'],['🪔','Ready','The story is alive']],ix={UPLOAD_PENDING:0,QUEUED:0,TRANSCRIBING:0,WRITING:1,RENDERING:2,READY:3};
+ el.innerHTML=`<p class="eyebrow">Making the magic</p><h2 id="hd" style="margin-top:6px">Brewing your story…</h2><div class="steps" id="sp">${S.map(([e,t,d])=>`<div class="step"><i>${e}</i><b>${t}</b><span class="mut">${d}</span></div>`).join('')}</div><div id="body"></div>`;
+ let ready=false;
+ while(!dead()){let j;try{j=await load(id)}catch(e){$('#hd',el).textContent='Story not found';return}
+  const k=ix[j.status]??0;$('#sp',el).style.setProperty('--p',k/3);[...$('#sp',el).children].forEach((c,i)=>{c.className='step'+(i<=k?' on':'')+(i<k||j.status==='READY'?' done':i===k?' cur':'')});
+  if(j.status==='FAILED'){$('#hd',el).textContent='We couldn’t finish this one';$('#body',el).innerHTML=`<div class="card"><p>${esc(j.error||'Please try again.')}</p><br><a class="btn pri" href="#/new">Try again</a></div>`;return}
+  if(j.status==='READY'){const s=j.story;if(!ready){ready=true;$('#hd',el).textContent=s.title;
+   $('#body',el).innerHTML=`<p class="mut">Read it through. When you're happy, approve it for ${esc(s.grandparent?.grandchild_name||'your grandchild')}.</p><div class="pv">${s.scenes.map((c,i)=>`<div class="card" style="--i:${i}"><div class="thumb">${art(c)}</div><p>${esc(c.text.slice(0,110))}…</p>${c.is_ending?'<span class="chip">ending</span>':c.choices.map(x=>`<span class="chip w">${esc(x.label)}</span>`).join(' ')}</div>`).join('')}</div>
+   <div class="row"><button class="btn pri" id="ap"></button><a class="btn" href="#/play/${id}/preview">▶ Preview</a></div><div id="lk"></div><h2>Activity</h2><ul class="feed" id="fd"></ul>`;
+   const showLink=()=>{$('#ap').textContent='✅ Approved';$('#ap').disabled=true;$('#lk').innerHTML=`<p class="mut" style="margin-top:18px">Send this to your grandchild:</p><div class="link"><span>${esc(kidLink(id))}</span><button class="btn" id="cp">Copy</button></div>`;$('#cp').onclick=()=>copy(kidLink(id))};
+   $('#ap').textContent='Approve for the child';if(j.approved)showLink();
+   $('#ap').onclick=async()=>{try{await api(`/stories/${id}/approve`,{method:'POST',body:'{}'});showLink();toast('Approved 🪔')}catch(e){toast(e.message)}}}
+   const f=$('#fd',el);f.innerHTML=(j.plays||[]).length?[...j.plays].reverse().map(p=>`<li>🧒 <b>${new Date(p.at*1000).toLocaleString()}</b><br>chose <i>${p.choices.map(esc).join(' → ')}</i><br><span class="mut">${esc(p.ending_line)}</span></li>`).join(''):'<li class="mut">No plays yet. When your grandchild finishes, it shows up here, and we email you.</li>'}
+  await sleep(j.status==='READY'?6000:3000)}}
+/* PLAYER */
+async function play(el,id,sub,dead){
+ const j=await load(id);el.remove();
+ if(j.status!=='READY'||!j.story){$('#v').innerHTML='<div class="view card"><h3>⏳ Not ready yet</h3><p>Try again in a minute.</p></div>';return}
+ if(!j.approved&&sub!=='preview'){$('#v').innerHTML='<div class="view card"><h3>🪔 Waiting for approval</h3><p>The storyteller needs to approve this story first.</p></div>';return}
+ const S=j.story,G=S.grandparent||{},by=Object.fromEntries(S.scenes.map(s=>[s.id,s])),real=sub!=='preview';
+ const P=h(`<div class="player"><div class="layer"></div><div class="layer"></div><div class="shade"></div><div class="hud"><button class="btn" id="mu">🔊</button><div class="dots"></div></div><div class="panel"></div><button class="btn skip" id="sk" hidden>Skip ⏭</button><div class="poster"><div><p class="eyebrow">${G.grandparent_name?esc(G.grandparent_name)+' tells':'A winter story'}</p><h1>${esc(S.title)}</h1><button class="btn pri" id="bg">🪔 Begin</button></div></div></div>`);
+ document.body.append(P);onLeave(()=>P.remove());const L=[...P.querySelectorAll('.layer')],pn=$('.panel',P),dots=$('.dots',P);let cur=0,muted=false,skip=()=>{},path=[];
+ L[0].innerHTML=art(S.scenes[0]);L[0].classList.add('on');
+ const au=new Audio();onLeave(()=>au.pause());
+ $('#mu',P).onclick=e=>{muted=!muted;au.muted=muted;e.target.textContent=muted?'🔇':'🔊';if(muted)window.speechSynthesis?.cancel()};
+ const wait=(ms)=>new Promise(r=>{skip=r;setTimeout(r,ms)});
+ const say=sc=>new Promise(r=>{skip=()=>{au.pause();window.speechSynthesis?.cancel();r()};const words=sc.text.split(/\s+/).length;
+  if(sc.audio_url){au.src=sc.audio_url;au.onended=r;au.onerror=()=>wait(words*330).then(r);au.play().catch(()=>wait(words*330).then(r))}
+  else if(window.speechSynthesis&&!muted){const u=new SpeechSynthesisUtterance(sc.text);u.lang=/[\u0900-\u097f]/.test(sc.text)?'hi-IN':'en-IN';u.rate=.9;u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(r,words*600+4000)}
+  else setTimeout(r,words*330)});
+ const clip=g=>new Promise(r=>{if(!G.audio_url||!g)return r();const a=new Audio(G.audio_url);skip=()=>{a.pause();r()};a.onloadedmetadata=()=>{a.currentTime=g.start;a.play().catch(r)};a.ontimeupdate=()=>a.currentTime>=g.end&&(a.pause(),r());a.onended=r;a.onerror=r});
+ const swap=sc=>{const n=1-cur;L[n].innerHTML=art(sc);L[n].classList.add('on');L[cur].classList.remove('on');cur=n};
+ const gpBanner=t=>{pn.innerHTML=`<div class="gp"><b>🎙️</b><span>${esc(G.grandparent_name||'Your grandparent')} ${t}</span></div>`};
+ async function scene(id2){const sc=by[id2];path.push(id2);dots.append(h('<i></i>'));if(path.length>1)swap(sc);
+  pn.innerHTML=`<p class="txt">${sc.text.split(/\s+/).map((w,i)=>`<span style="--i:${i}">${esc(w)}</span>`).join('')}</p><div class="choices"></div>`;$('#sk',P).hidden=false;
+  await say(sc);if(dead())return;$('#sk',P).hidden=true;
+  if(sc.is_ending){if(G.closing){gpBanner('has one last thing to say…');await clip(G.closing)}return finish(sc)}
+  const cb=$('.choices',pn);sc.choices.forEach((c,i)=>cb.append(h(`<button class="ch" style="--i:${i}">${esc(c.label)}</button>`)));
+  cb.onclick=async e=>{const b=e.target.closest('.ch');if(!b)return;[...cb.children].forEach(x=>x.classList.add(x===b?'pick':'off'));await sleep(650);scene(sc.choices[[...cb.children].indexOf(b)].next)}}
+ function finish(){
+  for(let i=0;i<16;i++){const e=h(`<i class="ln" style="left:${Math.random()*100}%;--d:${5+Math.random()*5}s;--w:${Math.random()*1.5}s">🏮</i>`);P.append(e);setTimeout(()=>e.remove(),11000)}
+  const lv={[S.start_scene]:0};for(let n=0;n<8;n++)S.scenes.forEach(s=>s.choices.forEach(c=>lv[c.next]=Math.max(lv[c.next]??0,(lv[s.id]??0)+1)));
+  const cols=[];S.scenes.forEach(s=>(cols[lv[s.id]]??=[]).push(s.id));const W=640,Hh=Math.max(...cols.map(c=>c.length))*96+20,pos={};
+  cols.forEach((c,d)=>c.forEach((n,i)=>pos[n]=[50+d*(W-100)/Math.max(1,cols.length-1),(i+1)*Hh/(c.length+1)]));
+  const taken=new Set(path.slice(1).map((n,i)=>path[i]+'>'+n));let e='',nd='';
+  S.scenes.forEach(s=>s.choices.forEach(c=>{const[a,b]=[pos[s.id],pos[c.next]],m=(a[0]+b[0])/2;e+=`<path class="${taken.has(s.id+'>'+c.next)?'t':''}" d="M${a} C${m} ${a[1]} ${m} ${b[1]} ${b}"/>`}));
+  S.scenes.forEach((s,i)=>{const[x,y]=pos[s.id],v=path.includes(s.id);nd+=`<g class="${v?'v':''}"><clipPath id="k${i}"><circle cx="${x}" cy="${y}" r="26"/></clipPath><circle class="n ${v?'v':''}" cx="${x}" cy="${y}" r="28"/>${s.image_url?`<image href="${esc(s.image_url)}" x="${x-26}" y="${y-26}" width="52" height="52" preserveAspectRatio="xMidYMid slice" clip-path="url(#k${i})"/>`:`<text x="${x}" y="${y+8}">${emo(s)}</text>`}</g>`});
+  const E=h(`<div class="end"><div><p class="eyebrow">The End</p><h1>${esc(S.title)}</h1><p class="lead" style="margin:10px 0">✨ ${esc(S.moral)}</p><svg class="map" viewBox="0 0 ${W} ${Hh}">${e}${nd}</svg><p class="mut" id="nt">Gold is the path you took. Try the others!</p><div class="row" style="justify-content:center;margin-top:18px"><button class="btn pri" id="ag">↺ Play again</button><a class="btn" href="#/">Home</a></div></div></div>`);
+  P.append(E);$('#ag',E).onclick=()=>location.reload();
+  if(real)api(`/stories/${id}/finish`,{method:'POST',body:JSON.stringify({path})}).then(r=>{$('#nt',E).textContent=r.notified?`💌 We told ${G.grandparent_name||'your grandparent'} which way you went!`:'Saved to the activity feed.'}).catch(()=>{});
+ }
+ $('#sk',P).onclick=()=>skip();
+ $('#bg',P).onclick=async()=>{$('.poster',P).remove();if(G.opening){gpBanner('says hello…');await clip(G.opening)}if(!dead())scene(S.start_scene)};
+}
+route();
+</script></body></html>
