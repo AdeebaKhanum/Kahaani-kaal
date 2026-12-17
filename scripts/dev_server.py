@@ -36,7 +36,7 @@ log = logging.getLogger("kahaani.dev")
 WEB, DATA = ROOT / "web", ROOT / ".devdata"
 LOCK = threading.RLock()
 ITEMS = {}
-STATE = {"bucket": None, "topic": None}
+STATE = {"bucket": None, "topic": None, "polly": True, "transcribe": True}
 MIME = {".webm": "audio/webm", ".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".wav": "audio/wav",
         ".ogg": "audio/ogg", ".flac": "audio/flac", ".png": "image/png"}
 
@@ -95,8 +95,13 @@ def transcribe_audio(sid):
 def render_scene(sid, scene, language, seed):
     d = DATA / sid
     (d / "audio").mkdir(exist_ok=True); (d / "img").mkdir(exist_ok=True)
-    (d / "audio" / f"{scene['id']}.mp3").write_bytes(polly.synthesize(scene["text"], language))
-    scene["audio_key"] = f"audio/{scene['id']}.mp3"
+    scene["audio_key"] = None
+    if STATE.get("polly", True):
+        try:
+            (d / "audio" / f"{scene['id']}.mp3").write_bytes(polly.synthesize(scene["text"], language))
+            scene["audio_key"] = f"audio/{scene['id']}.mp3"
+        except Exception as e:  # noqa: BLE001
+            log.warning("polly failed for %s (%s); browser speech fallback will be used", scene["id"], type(e).__name__)
     scene["image_key"] = None
     try:  # pictures are best-effort; a failed picture never kills the story
         png = images.generate(scene["image_prompt"], seed)
@@ -113,7 +118,11 @@ def run_pipeline(sid):
     try:
         item = ITEMS[sid]
         upd(sid, status="TRANSCRIBING", progress="Listening to the story…")
-        info = transcribe_audio(sid)
+        if not STATE.get("transcribe", True) and item.get("browser_transcript"):
+            txt = item["browser_transcript"]
+            info = {"text": txt, "language_code": "en-IN", "word_count": len(txt.split()), "opening": None, "closing": None}
+        else:
+            info = transcribe_audio(sid)
         log.info("[%s] transcript: %d words, %s", sid, info["word_count"], info["language_code"])
         if info["word_count"] < config.MIN_TRANSCRIPT_WORDS:
             raise UserError("We couldn't hear enough of the story. Please record at least a few sentences.")
@@ -158,6 +167,8 @@ def api_create(body):
         v = body.get(k)
         if isinstance(v, str) and v.strip():
             item[k] = v.strip()[:40]
+    if isinstance(body.get("transcript"), str) and body["transcript"].strip():
+        item["browser_transcript"] = body["transcript"].strip()[:8000]
     email, sent = str(body.get("grandparent_email", "")).strip().lower(), False
     if STATE["topic"] and notify.valid_email(email):
         item["grandparent_email"] = email
@@ -367,7 +378,14 @@ def startup_checks():
         v = boto3.client("polly").describe_voices(Engine="neural", LanguageCode="hi-IN")["Voices"]
         print(f"   [ OK ] Polly voices (hi-IN): {[x['Id'] for x in v]}")
     except Exception as e:  # noqa: BLE001
-        sys.exit(f"\n[FAIL] Polly: {e}")
+        STATE["polly"] = False
+        print(f"   [ -- ] Polly unavailable ({type(e).__name__}); player will use browser speech synthesis")
+    try:
+        boto3.client("transcribe").list_transcription_jobs(MaxResults=1)
+        print("   [ OK ] Transcribe access")
+    except Exception as e:  # noqa: BLE001
+        STATE["transcribe"] = False
+        print(f"   [ -- ] Transcribe unavailable ({type(e).__name__}); live browser speech/text fallback enabled")
     print(f"   [ i  ] Pictures use Nova Canvas in {config.IMAGE_MODEL_REGION}; if they don't appear, enable it in Bedrock -> Model access there.")
 
     try:

@@ -44,8 +44,8 @@ h2{font-size:2rem;margin:30px 0 6px}.stats{display:flex;gap:12px;flex-wrap:wrap;
 .thumb{height:124px;border-radius:16px;overflow:hidden;position:relative;margin-bottom:12px;border:3px solid var(--ink)}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:20px 0}@media(max-width:760px){.split{grid-template-columns:1fr}}
 label{display:block;font-weight:900;font-size:.85rem;color:var(--mut);margin:12px 0 5px}
-input[type=text],input[type=email]{width:100%;padding:12px 15px;border-radius:14px;border:3px solid var(--ink);background:#fffdf7;color:var(--ink);font:700 1rem Nunito,sans-serif;outline:0;transition:box-shadow .2s}
-input:focus{box-shadow:4px 4px 0 var(--gold)}
+input[type=text],input[type=email],textarea{width:100%;padding:12px 15px;border-radius:14px;border:3px solid var(--ink);background:#fffdf7;color:var(--ink);font:700 1rem Nunito,sans-serif;outline:0;transition:box-shadow .2s;resize:vertical}
+input:focus,textarea:focus{box-shadow:4px 4px 0 var(--gold)}
 .rec{text-align:center;background:#fffdf0}.wave{width:100%;height:90px;display:block}.time{font:900 2.2rem Fraunces,serif;margin:6px 0}
 .mic{width:100px;height:100px;border-radius:50%;border:3px solid var(--ink);font-size:2.5rem;cursor:pointer;background:var(--gold);box-shadow:5px 5px 0 var(--ink);transition:transform .15s,box-shadow .15s}.mic:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
 .mic.on{background:var(--coral);animation:ping 1.3s infinite}@keyframes ping{0%{box-shadow:5px 5px 0 var(--ink),0 0 0 0 #ff5d7388}100%{box-shadow:5px 5px 0 var(--ink),0 0 0 26px #ff5d7300}}
@@ -141,25 +141,30 @@ async function home(el){
  $('#st',el).innerHTML=`<span class="stat">📚 ${mine.length} stories</span><span class="stat">🧒 ${plays} plays</span><span class="stat">💌 ${plays} notes to Dadi</span>`}
 /* NEW STORY */
 async function newStory(el){
- const nm=ls.get('kk_names',{});let blob=null,rec,stream,raf,tm,ac,objUrl;
+ const nm=ls.get('kk_names',{});let blob=null,rec,stream,raf,tm,ac,objUrl,sr;
  el.innerHTML=`<p class="eyebrow">Step 1 of 1</p><h2 style="margin-top:6px">Tell the story</h2><p class="mut">Speak like it's bedtime. One to two minutes is perfect. Hindi, English, or both.</p>
- <div class="split"><div class="card"><label>Storyteller</label><input type="text" id="gp" maxlength="40" placeholder="Dadi" value="${esc(nm.gp||'')}"><label>Grandchild</label><input type="text" id="gc" maxlength="40" placeholder="Aarav" value="${esc(nm.gc||'')}"><label>Email for "your grandchild finished!" notes (optional)</label><input type="email" id="em" placeholder="dadi@example.com" value="${esc(nm.em||'')}"><p class="mut" style="margin-top:8px">AWS will send a one-time confirmation email first.</p></div>
+ <div class="split"><div class="card"><label>Storyteller</label><input type="text" id="gp" maxlength="40" placeholder="Dadi" value="${esc(nm.gp||'')}"><label>Grandchild</label><input type="text" id="gc" maxlength="40" placeholder="Aarav" value="${esc(nm.gc||'')}"><label>Email for "your grandchild finished!" notes (optional)</label><input type="email" id="em" placeholder="dadi@example.com" value="${esc(nm.em||'')}"><label>Story text (auto-captured or type here)</label><textarea id="tx" rows="3" placeholder="Optional: live speech appears here, or paste/type a story (20+ words)…"></textarea><p class="mut" style="margin-top:8px">AWS will send a one-time confirmation email first.</p></div>
  <div class="card rec"><canvas class="wave" id="wv" width="500" height="90"></canvas><div class="time" id="tm">0:00</div><button class="mic" id="mic">🎙️</button><p class="mut" id="hint" style="margin-top:10px">Tap to record · max 2:30</p><div id="pv"></div><p class="mut" style="margin-top:12px">or <label style="display:inline;color:var(--gold);cursor:pointer;text-decoration:underline">upload a file<input type="file" id="fl" accept="audio/*" hidden></label></p></div></div>
  <button class="btn pri" id="go" disabled>✨ Make the adventure</button>`;
- const mic=$('#mic',el),wv=$('#wv',el),cx=wv.getContext('2d'),setBlob=b=>{blob=b;$('#go',el).disabled=!b;if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}$('#pv',el).innerHTML=b?`<audio controls src="${objUrl=URL.createObjectURL(b)}"></audio>`:''};
- const stop=()=>{try{rec?.state==='recording'&&rec.stop()}catch{}stream?.getTracks().forEach(t=>t.stop());try{ac?.close()}catch{}ac=null;cancelAnimationFrame(raf);clearInterval(tm);mic.classList.remove('on');mic.textContent='🎙️'};onLeave(()=>{stop();if(objUrl)URL.revokeObjectURL(objUrl)});
+ const mic=$('#mic',el),wv=$('#wv',el),cx=wv.getContext('2d'),txEl=$('#tx',el),updGo=()=>{$('#go',el).disabled=!(blob||txEl.value.trim().split(/\s+/).length>=20)};
+ const setBlob=b=>{blob=b;updGo();if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}$('#pv',el).innerHTML=b?`<audio controls src="${objUrl=URL.createObjectURL(b)}"></audio>`:''};
+ txEl.oninput=updGo;
+ const stop=()=>{try{rec?.state==='recording'&&rec.stop()}catch{}try{sr?.stop()}catch{}sr=null;stream?.getTracks().forEach(t=>t.stop());try{ac?.close()}catch{}ac=null;cancelAnimationFrame(raf);clearInterval(tm);mic.classList.remove('on');mic.textContent='🎙️'};onLeave(()=>{stop();if(objUrl)URL.revokeObjectURL(objUrl)});
  mic.onclick=async()=>{if(rec?.state==='recording')return stop();
   try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{return toast('Microphone blocked. Try uploading a file.')}
   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t)),ch=[];
   rec=new MediaRecorder(stream,mt?{mimeType:mt}:{});rec.ondataavailable=e=>e.data.size&&ch.push(e.data);rec.onstop=()=>setBlob(new Blob(ch,{type:(rec.mimeType||'audio/webm').split(';')[0]}));rec.start();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){try{sr=new SR();sr.continuous=true;sr.interimResults=false;sr.lang='en-IN';sr.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join(' ').trim();if(t){txEl.value=t;updGo()}};sr.start()}catch{}}
   ac=new AudioContext();const an=ac.createAnalyser();an.fftSize=64;ac.createMediaStreamSource(stream).connect(an);const d=new Uint8Array(32);
   (function draw(){raf=requestAnimationFrame(draw);an.getByteFrequencyData(d);cx.clearRect(0,0,500,90);d.forEach((v,i)=>{const hh=Math.max(4,v/255*80);cx.fillStyle=`hsl(${8+i*5} 90% 55%)`;cx.beginPath();cx.roundRect(i*15.6+4,45-hh/2,9,hh,5);cx.fill()})})();
   const s=Date.now();mic.classList.add('on');mic.textContent='⏹';setBlob(null);tm=setInterval(()=>{const e=(Date.now()-s)/1000|0;$('#tm',el).textContent=`${e/60|0}:${String(e%60).padStart(2,'0')}`;if(e>=150)stop()},250)};
  $('#fl',el).onchange=e=>{const f=e.target.files[0];if(f)setBlob(f)};
  $('#go',el).onclick=async()=>{const b=$('#go',el);b.disabled=true;b.textContent='Uploading…';
   const names={gp:$('#gp',el).value,gc:$('#gc',el).value,em:$('#em',el).value};ls.set('kk_names',names);
-  try{const j=await api('/stories',{method:'POST',body:JSON.stringify({content_type:blob.type||'audio/mp4',grandparent_name:names.gp,grandchild_name:names.gc,grandparent_email:names.em})});
-   const r=await fetch(j.upload_url,{method:'PUT',headers:j.upload_headers,body:blob});if(!r.ok)throw new Error('Upload failed ('+r.status+')');
+  const upBlob=blob||new Blob([new Uint8Array(44)],{type:'audio/wav'});
+  try{const j=await api('/stories',{method:'POST',body:JSON.stringify({content_type:upBlob.type||'audio/mp4',grandparent_name:names.gp,grandchild_name:names.gc,grandparent_email:names.em,transcript:txEl.value.trim()||undefined})});
+   const r=await fetch(j.upload_url,{method:'PUT',headers:j.upload_headers,body:upBlob});if(!r.ok)throw new Error('Upload failed ('+r.status+')');
    await api(`/stories/${j.story_id}/start`,{method:'POST'});const id=j.story_id;if(j.notify_confirmation_sent)toast('Check your inbox to confirm notifications 💌');
    const l=ls.get('kk_stories',[]).filter(x=>x.id!==id);l.unshift({id,name:names.gc?names.gc+"'s story":'New story'});ls.set('kk_stories',l);location.hash='#/s/'+id}
   catch(e){toast(e.message);b.disabled=false;b.textContent='✨ Make the adventure'}}}
