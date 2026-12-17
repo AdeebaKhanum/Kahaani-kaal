@@ -122,7 +122,10 @@ def run_pipeline(sid):
         upd(sid, status="TRANSCRIBING", progress="Listening to the story…")
         if not STATE.get("transcribe", True) and item.get("browser_transcript"):
             txt = item["browser_transcript"]
-            info = {"text": txt, "language_code": "en-IN", "word_count": len(txt.split()), "opening": None, "closing": None}
+            audio_file = DATA / sid / f"original.{item['ext']}"
+            has_voice = audio_file.exists() and audio_file.stat().st_size > 500
+            opening = {"start": 0.0, "end": 12.0, "text": ""} if has_voice else None
+            info = {"text": txt, "language_code": "en-IN", "word_count": len(txt.split()), "opening": opening, "closing": None}
         else:
             info = transcribe_audio(sid)
         log.info("[%s] transcript: %d words, %s", sid, info["word_count"], info["language_code"])

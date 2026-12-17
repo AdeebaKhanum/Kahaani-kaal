@@ -62,9 +62,13 @@ input:focus,textarea:focus{box-shadow:4px 4px 0 var(--gold)}
 .feed li{list-style:none;padding:12px 16px;margin:10px 0;border-radius:16px;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);animation:rise .5s both}
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:99;padding:12px 24px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:900;animation:rise .4s both}
 .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.kb{animation:kb 18s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.13) translate(-1.5%,-1%)}}
-.ph{background:radial-gradient(circle at 30% 25%,hsl(var(--a) 90% 84%),hsl(var(--b) 85% 68%))}
-.ph span{position:absolute;inset:0;display:grid;place-items:center;font-size:min(38vw,220px);animation:bob 5s ease-in-out infinite;filter:drop-shadow(0 16px 16px #2b1d3a40)}
-.thumb .ph span{font-size:68px}@keyframes bob{50%{transform:translateY(-14px) rotate(3deg)}}
+.ph{background:linear-gradient(160deg,hsl(var(--a) 85% 86%),hsl(var(--b) 80% 72%));overflow:hidden}
+.ph svg.scn{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .ch-emo{position:relative;z-index:2;display:grid;place-items:center;height:100%;font-size:min(34vw,190px);animation:bob 4s ease-in-out infinite;filter:drop-shadow(0 18px 18px #2b1d3a45)}
+.thumb .ph .ch-emo{font-size:62px}@keyframes bob{50%{transform:translateY(-16px) rotate(4deg) scale(1.05)}}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+@keyframes cloud{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+.scn .star{transform-box:fill-box;transform-origin:center;animation:twinkle 3s ease-in-out infinite}.scn .cld{animation:cloud 14s ease-in-out infinite alternate}
 .player{position:fixed;inset:0;z-index:10;background:var(--bg);animation:fade .6s both}@keyframes fade{from{opacity:0}}
 .layer{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}.layer.on{opacity:1}.shade{display:none}
 .hud{position:absolute;top:calc(112px + env(safe-area-inset-top));left:18px;display:flex;gap:14px;align-items:center;z-index:3}
@@ -114,7 +118,7 @@ const chEmo=t=>(EMO.find(([r])=>r.test((t||'').toLowerCase()))||[0,'✨'])[1];
 let _sfx;const chime=(k='pop',muted=false)=>{if(muted)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;_sfx=_sfx||new C();if(_sfx.state==='suspended')_sfx.resume();const now=_sfx.currentTime,notes=k==='win'?[523.25,659.25,783.99,1046.5]:k==='magic'?[440,554.37,659.25]:k==='choice'?[523.25,659.25]:[660];notes.forEach((f,i)=>{const o=_sfx.createOscillator(),g=_sfx.createGain();o.type=k==='win'?'triangle':'sine';o.frequency.setValueAtTime(f,now+i*.07);g.gain.setValueAtTime(.001,now+i*.07);g.gain.exponentialRampToValueAtTime(.09,now+i*.07+.02);g.gain.exponentialRampToValueAtTime(.001,now+i*.07+.28);o.connect(g);g.connect(_sfx.destination);o.start(now+i*.07);o.stop(now+i*.07+.3)})}catch{}};
 const spark=(x,y,n=6)=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const em=['✨','🌟','🪔','❄️','🦋'];for(let i=0;i<n;i++){const a=Math.random()*6.28,d=28+Math.random()*46,s=h(`<i class="spark" style="left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-18}px">${em[i%em.length]}</i>`);document.body.append(s);setTimeout(()=>s.remove(),760)}};
 const hue=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))%360;return x};
-const art=s=>{const a=hue(s.id+(s.text||'').slice(0,16)),ph=`<div class="art kb ph" style="--a:${a};--b:${(a+60)%360}"><span>${emo(s)}</span></div>`;
+const art=s=>{const a=hue(s.id+(s.text||'').slice(0,16)),b=(a+55)%360,scn=`<svg class="scn" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><circle class="star" cx="120" cy="80" r="5" fill="#fff"/><circle class="star" cx="260" cy="50" r="4" fill="#fff" style="animation-delay:.7s"/><circle class="star" cx="540" cy="70" r="6" fill="#fff" style="animation-delay:1.3s"/><circle class="star" cx="690" cy="110" r="4" fill="#fff" style="animation-delay:1.9s"/><g class="cld" opacity=".45"><ellipse cx="200" cy="130" rx="95" ry="28" fill="#fff"/><ellipse cx="600" cy="150" rx="110" ry="30" fill="#fff"/></g><path d="M0 390 Q200 320 420 380 T800 360 L800 500 L0 500Z" fill="hsl(${a} 55% 58%/.45)"/><path d="M0 430 Q260 370 520 420 T800 400 L800 500 L0 500Z" fill="hsl(${b} 50% 45%/.55)"/></svg>`,ph=`<div class="art kb ph" style="--a:${a};--b:${b}">${scn}<span class="ch-emo">${emo(s)}</span></div>`;
  return s.image_url?`<div class="art"><img class="art kb" src="${esc(s.image_url)}" alt="" onerror="this.parentNode.outerHTML=this.parentNode.dataset.f" ></div>`.replace('<div class="art">',`<div class="art" data-f="${esc(ph)}">`):ph};
 /* data */
 const load=id=>api('/stories/'+id);
