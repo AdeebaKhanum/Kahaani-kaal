@@ -72,6 +72,8 @@ def load_all():
 def transcribe_audio(sid):
     import boto3
     item, bucket = ITEMS[sid], STATE["bucket"]
+    if not bucket:
+        raise UserError("AWS S3/Transcribe is blocked by your account policy — please speak in Chrome/Edge or enter 20+ words in Story text.")
     path = DATA / sid / f"original.{item['ext']}"
     s3, tr = boto3.client("s3"), boto3.client("transcribe")
     key = f"dev/{sid}/original.{item['ext']}"
@@ -362,11 +364,14 @@ def startup_checks():
     try:
         kw = {} if config.REGION == "us-east-1" else {"CreateBucketConfiguration": {"LocationConstraint": config.REGION}}
         s3.create_bucket(Bucket=bucket, **kw)
+        STATE["bucket"] = bucket
+        print(f"   [ OK ] S3 bucket for Transcribe: {bucket}")
     except Exception as e:  # noqa: BLE001
-        if "BucketAlready" not in type(e).__name__ and "BucketAlready" not in str(e):
-            sys.exit(f"\n[FAIL] Couldn't create S3 bucket {bucket}: {e}\n       (set KK_BUCKET to a bucket you own, in {config.REGION})")
-    STATE["bucket"] = bucket
-    print(f"   [ OK ] S3 bucket for Transcribe: {bucket}")
+        if "BucketAlready" in type(e).__name__ or "BucketAlready" in str(e):
+            STATE["bucket"] = bucket
+            print(f"   [ OK ] S3 bucket for Transcribe: {bucket}")
+        else:
+            print(f"   [ -- ] S3 bucket unavailable ({type(e).__name__}); using local storage + browser speech/text")
 
     found = models.find_working_text_model()
     if not found:
